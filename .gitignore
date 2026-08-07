@@ -1,0 +1,22 @@
+.codex_tmp/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.tmp
+
+# Local logs and runtime secrets
+*.log
+.env
+.env.*
+!.env.example
+
+# Future build outputs
+node_modules/
+dist/
+target/
+coverage/
+playwright-report/
+test-results/

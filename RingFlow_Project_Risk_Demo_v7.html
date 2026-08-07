@@ -1,0 +1,3086 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>RingFlow BOM 控制平台 · Demo v7</title>
+  <style>
+    :root {
+      --ink: #17201d;
+      --ink-2: #26322e;
+      --paper: #f3f1ea;
+      --paper-2: #e8e5dc;
+      --panel: #fbfaf6;
+      --line: #cbc8bd;
+      --line-strong: #8f958d;
+      --signal: #c8f135;
+      --signal-ink: #273400;
+      --orange: #ff6038;
+      --orange-soft: #ffe1d7;
+      --amber: #f0b429;
+      --amber-soft: #fff0c7;
+      --cyan: #148a9c;
+      --cyan-soft: #d9f1f3;
+      --green: #2d7a57;
+      --green-soft: #dceee5;
+      --red: #c93e32;
+      --red-soft: #f7dcd8;
+      --unknown: #66706c;
+      --unknown-soft: #e5e8e5;
+      --focus: #0067d9;
+      --sidebar: 236px;
+      --header: 78px;
+      --shadow: 0 14px 34px rgba(23, 32, 29, .10);
+      --font-display: "Bahnschrift Condensed", "DIN Condensed", "Arial Narrow", sans-serif;
+      --font-body: "MiSans", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      --font-mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { min-width: 320px; background: var(--paper); }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(rgba(23, 32, 29, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(23, 32, 29, .035) 1px, transparent 1px),
+        var(--paper);
+      background-size: 24px 24px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button, select, input[type="checkbox"] { cursor: pointer; }
+    button:disabled { cursor: not-allowed; }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: fixed;
+      left: 16px;
+      top: -80px;
+      z-index: 1000;
+      padding: 10px 14px;
+      color: white;
+      background: var(--focus);
+      transition: top .16s ease;
+    }
+
+    .skip-link:focus { top: 12px; }
+    [hidden] { display: none !important; }
+
+    .app-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: var(--sidebar) minmax(0, 1fr);
+    }
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 40;
+      width: var(--sidebar);
+      display: flex;
+      flex-direction: column;
+      color: #f6f5ef;
+      background:
+        radial-gradient(circle at 14% 9%, rgba(200, 241, 53, .14), transparent 24%),
+        #17201d;
+      border-right: 1px solid #34413c;
+    }
+
+    .brand {
+      min-height: var(--header);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 18px;
+      border-bottom: 1px solid #34413c;
+    }
+
+    .brand-mark {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border: 2px solid var(--signal);
+      transform: rotate(45deg);
+      flex: 0 0 auto;
+    }
+
+    .brand-mark::before,
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      background: var(--signal);
+    }
+
+    .brand-mark::before { width: 18px; height: 2px; left: 8px; top: 16px; }
+    .brand-mark::after { width: 2px; height: 18px; left: 16px; top: 8px; }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 25px;
+      letter-spacing: .05em;
+      line-height: 1;
+    }
+
+    .brand-sub {
+      margin-top: 4px;
+      color: #aeb9b4;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .nav-label,
+    .role-label {
+      padding: 18px 18px 8px;
+      color: #7f8f88;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .main-nav { padding: 0 10px; }
+
+    .nav-button {
+      position: relative;
+      width: 100%;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 3px 0;
+      padding: 10px 12px;
+      color: #bec7c3;
+      background: transparent;
+      border: 0;
+      border-left: 3px solid transparent;
+      text-align: left;
+    }
+
+    .nav-button:hover { color: white; background: rgba(255,255,255,.05); }
+    .nav-button[aria-current="page"] {
+      color: white;
+      background: rgba(200, 241, 53, .09);
+      border-left-color: var(--signal);
+    }
+
+    .nav-glyph {
+      width: 22px;
+      color: var(--signal);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 14px 12px 18px;
+      border-top: 1px solid #34413c;
+    }
+
+    .role-switch {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .role-button {
+      min-height: 42px;
+      padding: 6px 3px;
+      color: #aeb9b4;
+      background: transparent;
+      border: 1px solid #46544e;
+      font-size: 12px;
+    }
+
+    .role-button:hover { color: white; border-color: #829089; }
+    .role-button[aria-pressed="true"] {
+      color: var(--signal-ink);
+      background: var(--signal);
+      border-color: var(--signal);
+      font-weight: 800;
+    }
+
+    .demo-note {
+      margin: 10px 2px 0;
+      color: #87958f;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .main-shell {
+      grid-column: 2;
+      min-width: 0;
+      min-height: 100vh;
+    }
+
+    .demo-banner {
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 6px 16px;
+      color: #2e3908;
+      background: var(--signal);
+      border-bottom: 1px solid #9ebc2b;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .02em;
+    }
+
+    .demo-banner code {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .topbar {
+      min-height: var(--header);
+      display: grid;
+      grid-template-columns: minmax(260px, 1fr) auto;
+      gap: 20px;
+      align-items: center;
+      padding: 12px 28px;
+      background: rgba(243, 241, 234, .94);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar-main {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .mobile-menu {
+      display: none;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--line-strong);
+      background: var(--panel);
+      color: var(--ink);
+    }
+
+    .project-context { min-width: 0; }
+    .project-kicker {
+      color: var(--unknown);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .project-title {
+      margin: 2px 0 0;
+      overflow: hidden;
+      font-family: var(--font-display);
+      font-size: 24px;
+      letter-spacing: .015em;
+      line-height: 1.1;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .context-selectors {
+      display: flex;
+      align-items: end;
+      gap: 8px;
+    }
+
+    .compact-field { display: grid; gap: 3px; }
+    .compact-field label {
+      color: var(--unknown);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .compact-select {
+      min-height: 36px;
+      padding: 4px 30px 4px 9px;
+      color: var(--ink);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 0;
+    }
+
+    .topbar-status {
+      display: flex;
+      align-items: stretch;
+      border: 1px solid var(--line);
+      background: var(--panel);
+    }
+
+    .context-stat {
+      min-width: 112px;
+      padding: 8px 12px;
+      border-right: 1px solid var(--line);
+    }
+
+    .context-stat:last-child { border-right: 0; }
+    .context-stat span {
+      display: block;
+      color: var(--unknown);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .context-stat strong {
+      display: block;
+      margin-top: 2px;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+
+    .workspace {
+      width: 100%;
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 28px;
+      height: 2px;
+      background: currentColor;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      margin-bottom: 7px;
+      font-family: var(--font-display);
+      font-size: clamp(34px, 4vw, 54px);
+      font-weight: 700;
+      letter-spacing: -.025em;
+      line-height: .98;
+    }
+
+    h2 {
+      margin-bottom: 8px;
+      font-family: var(--font-display);
+      font-size: 25px;
+      letter-spacing: .01em;
+      line-height: 1.1;
+    }
+
+    h3 {
+      margin-bottom: 7px;
+      font-size: 15px;
+      line-height: 1.25;
+    }
+
+    .page-summary {
+      max-width: 780px;
+      margin-bottom: 0;
+      color: #59635f;
+      font-size: 14px;
+    }
+
+    .page-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .button {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 14px;
+      color: var(--ink);
+      background: var(--panel);
+      border: 1px solid var(--line-strong);
+      border-radius: 0;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+    }
+
+    .button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .button.primary {
+      color: var(--signal-ink);
+      background: var(--signal);
+      border-color: #93b51d;
+    }
+
+    .button.dark {
+      color: white;
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .button.danger {
+      color: white;
+      background: var(--red);
+      border-color: var(--red);
+    }
+
+    .button.ghost { background: transparent; }
+    .button.small { min-height: 36px; padding: 5px 10px; font-size: 12px; }
+    .button:disabled { opacity: .45; }
+
+    .link-button {
+      min-height: 36px;
+      padding: 4px 0;
+      color: var(--cyan);
+      background: transparent;
+      border: 0;
+      font-weight: 800;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .surface {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 1px 0 rgba(255,255,255,.7) inset;
+    }
+
+    .section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 54px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 20px;
+    }
+
+    .section-index {
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 10px;
+    }
+
+    .muted { color: var(--unknown); }
+    .mono { font-family: var(--font-mono); }
+    .small-text { font-size: 12px; }
+    .nowrap { white-space: nowrap; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .kpi {
+      position: relative;
+      min-height: 134px;
+      padding: 15px;
+      overflow: hidden;
+      background: var(--panel);
+      border: 1px solid var(--line);
+    }
+
+    .kpi::after {
+      content: attr(data-index);
+      position: absolute;
+      right: -3px;
+      bottom: -20px;
+      color: rgba(23, 32, 29, .045);
+      font-family: var(--font-display);
+      font-size: 86px;
+      line-height: 1;
+    }
+
+    .kpi-label {
+      min-height: 38px;
+      color: #626c68;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .kpi-value {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      margin: 4px 0;
+      font-family: var(--font-display);
+      font-size: 38px;
+      line-height: 1;
+    }
+
+    .kpi-value small { font-size: 13px; }
+    .kpi-foot { position: relative; z-index: 1; color: var(--unknown); font-size: 11px; }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(320px, .8fr);
+      gap: 14px;
+    }
+
+    .stack { display: grid; gap: 14px; align-content: start; }
+
+    .gate-track {
+      padding: 20px 18px 24px;
+    }
+
+    .gate-line {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .gate-line::before {
+      content: "";
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      top: 16px;
+      height: 2px;
+      background: var(--line-strong);
+    }
+
+    .gate-node {
+      position: relative;
+      z-index: 1;
+      min-height: 118px;
+      padding: 0 8px;
+      background: transparent;
+      border: 0;
+      text-align: left;
+    }
+
+    .gate-dot {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+      color: white;
+      background: var(--ink);
+      border: 5px solid var(--panel);
+      box-shadow: 0 0 0 1px var(--line-strong);
+      font-family: var(--font-mono);
+      font-size: 10px;
+    }
+
+    .gate-node.active .gate-dot { color: var(--signal-ink); background: var(--signal); }
+    .gate-node.risk .gate-dot { background: var(--red); }
+    .gate-name { display: block; font-weight: 900; }
+    .gate-date { display: block; margin-top: 3px; color: var(--unknown); font-family: var(--font-mono); font-size: 11px; }
+    .gate-delta { display: inline-block; margin-top: 6px; padding: 2px 5px; background: var(--orange-soft); color: var(--red); font-size: 10px; font-weight: 800; }
+
+    .signal-list { margin: 0; padding: 0; list-style: none; }
+    .signal-item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      min-height: 64px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .signal-item:last-child { border-bottom: 0; }
+    .signal-index {
+      color: var(--line-strong);
+      font-family: var(--font-display);
+      font-size: 23px;
+    }
+
+    .signal-copy strong { display: block; }
+    .signal-copy span { color: var(--unknown); font-size: 11px; }
+
+    .badge {
+      min-height: 24px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 7px;
+      border: 1px solid transparent;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      background: currentColor;
+      border-radius: 50%;
+    }
+
+    .badge.red { color: var(--red); background: var(--red-soft); border-color: #eab2ac; }
+    .badge.yellow { color: #805c00; background: var(--amber-soft); border-color: #e4c86f; }
+    .badge.green { color: var(--green); background: var(--green-soft); border-color: #aed3bf; }
+    .badge.unknown { color: var(--unknown); background: var(--unknown-soft); border-color: #c8ceca; }
+    .badge.info { color: var(--cyan); background: var(--cyan-soft); border-color: #a5d8dd; }
+    .badge.neutral { color: var(--ink-2); background: var(--paper-2); border-color: var(--line); }
+    .badge.accepted { color: #6941a5; background: #eee4fa; border-color: #d1b9ed; }
+
+    .progress {
+      height: 8px;
+      overflow: hidden;
+      background: var(--paper-2);
+      border: 1px solid var(--line);
+    }
+
+    .progress > span { display: block; height: 100%; background: var(--signal); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 10px;
+      background: rgba(251, 250, 246, .72);
+      border: 1px solid var(--line);
+    }
+
+    .segmented {
+      display: inline-grid;
+      grid-auto-flow: column;
+      border: 1px solid var(--line-strong);
+    }
+
+    .segment {
+      min-height: 40px;
+      padding: 7px 12px;
+      color: var(--ink);
+      background: var(--panel);
+      border: 0;
+      border-right: 1px solid var(--line-strong);
+      font-weight: 800;
+    }
+
+    .segment:last-child { border-right: 0; }
+    .segment[aria-pressed="true"] { color: var(--signal-ink); background: var(--signal); }
+
+    .filter-field {
+      min-height: 40px;
+      padding: 7px 30px 7px 10px;
+      color: var(--ink);
+      background: var(--panel);
+      border: 1px solid var(--line-strong);
+      border-radius: 0;
+    }
+
+    .toolbar-spacer { flex: 1; }
+    .scope-caption { color: var(--unknown); font-family: var(--font-mono); font-size: 10px; }
+
+    .data-table-wrap { overflow: auto; }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .data-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      padding: 10px 9px;
+      color: #5c6662;
+      background: #e9e7df;
+      border-bottom: 1px solid var(--line-strong);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: .06em;
+      text-align: left;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      padding: 11px 9px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+
+    .data-table tbody tr:hover { background: #f5f7ed; }
+    .data-table tbody tr.selected { background: #eff5d7; box-shadow: 3px 0 0 var(--signal) inset; }
+    .data-table tbody tr:last-child td { border-bottom: 0; }
+
+    .cell-title { display: block; font-weight: 900; }
+    .cell-sub { display: block; margin-top: 2px; color: var(--unknown); font-size: 10px; }
+    .delta-late { color: var(--red); font-weight: 900; }
+    .delta-safe { color: var(--green); font-weight: 900; }
+
+    .mobile-card-list { display: none; }
+
+    .split-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 430px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .inspector {
+      position: sticky;
+      top: 12px;
+      max-height: calc(100vh - 150px);
+      overflow: auto;
+      background: var(--panel);
+      border: 1px solid var(--line-strong);
+      box-shadow: var(--shadow);
+    }
+
+    .inspector-head {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      padding: 16px;
+      background: var(--ink);
+      color: white;
+    }
+
+    .inspector-kicker { color: var(--signal); font-family: var(--font-mono); font-size: 10px; }
+    .inspector-title { margin: 3px 0; font-family: var(--font-display); font-size: 26px; }
+    .inspector-path { color: #b8c3be; font-size: 11px; }
+    .inspector-close {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      width: 44px;
+      height: 44px;
+      color: white;
+      background: transparent;
+      border: 1px solid #51605a;
+    }
+
+    .tabs {
+      display: flex;
+      overflow-x: auto;
+      background: #e9e7df;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tab {
+      min-width: max-content;
+      min-height: 44px;
+      padding: 8px 11px;
+      color: #606a66;
+      background: transparent;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--orange); }
+    .inspector-body { padding: 16px; }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-top: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+    }
+
+    .detail-item {
+      min-height: 66px;
+      padding: 9px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .detail-item dt { color: var(--unknown); font-size: 10px; }
+    .detail-item dd { margin: 4px 0 0; font-weight: 800; }
+
+    .axis-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 12px 0;
+    }
+
+    .axis {
+      padding: 9px 7px;
+      background: var(--paper);
+      border-top: 3px solid var(--line-strong);
+    }
+
+    .axis.red { border-top-color: var(--red); }
+    .axis.yellow { border-top-color: var(--amber); }
+    .axis.green { border-top-color: var(--green); }
+    .axis.unknown { border-top-color: var(--unknown); }
+    .axis span { display: block; color: var(--unknown); font-size: 9px; }
+    .axis strong { display: block; margin-top: 2px; font-size: 11px; }
+
+    .workflow {
+      position: relative;
+      margin: 0;
+      padding: 0 0 0 18px;
+      list-style: none;
+    }
+
+    .workflow::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 10px;
+      bottom: 12px;
+      width: 1px;
+      background: var(--line-strong);
+    }
+
+    .workflow-step {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      padding: 0 0 14px 8px;
+    }
+
+    .workflow-step::before {
+      content: "";
+      position: absolute;
+      left: -17px;
+      top: 6px;
+      width: 9px;
+      height: 9px;
+      background: var(--panel);
+      border: 2px solid var(--line-strong);
+      border-radius: 50%;
+    }
+
+    .workflow-step.done::before { background: var(--green); border-color: var(--green); }
+    .workflow-step.current::before { background: var(--signal); border-color: #809f12; box-shadow: 0 0 0 4px rgba(200,241,53,.24); }
+    .workflow-step.blocked::before { background: var(--red); border-color: var(--red); }
+    .workflow-name { font-weight: 900; }
+    .workflow-meta { color: var(--unknown); font-size: 10px; }
+
+    .callout {
+      margin: 12px 0;
+      padding: 12px;
+      background: var(--cyan-soft);
+      border-left: 4px solid var(--cyan);
+    }
+
+    .callout.warning { background: var(--amber-soft); border-left-color: var(--amber); }
+    .callout.danger { background: var(--red-soft); border-left-color: var(--red); }
+    .callout.success { background: var(--green-soft); border-left-color: var(--green); }
+    .callout strong { display: block; margin-bottom: 3px; }
+
+    .plan-layout {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .version-list { padding: 8px; }
+    .version-button {
+      width: 100%;
+      min-height: 78px;
+      display: block;
+      padding: 10px;
+      color: var(--ink);
+      background: transparent;
+      border: 1px solid transparent;
+      text-align: left;
+    }
+
+    .version-button:hover { background: var(--paper); }
+    .version-button[aria-current="true"] { background: #f0f6d8; border-color: #a8c53d; }
+    .version-button strong { display: flex; justify-content: space-between; gap: 6px; }
+    .version-button small { display: block; margin-top: 5px; color: var(--unknown); }
+
+    .state-rail {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      margin: 16px 0;
+      border: 1px solid var(--line);
+    }
+
+    .state-node {
+      position: relative;
+      min-height: 80px;
+      padding: 11px 9px;
+      border-right: 1px solid var(--line);
+      background: var(--paper);
+    }
+
+    .state-node:last-child { border-right: 0; }
+    .state-node.active { background: #eef7cc; box-shadow: 0 -4px 0 var(--signal) inset; }
+    .state-node.done { background: #edf1eb; }
+    .state-node span { color: var(--unknown); font-family: var(--font-mono); font-size: 9px; }
+    .state-node strong { display: block; margin-top: 4px; font-size: 12px; }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .compare-card { padding: 16px; background: var(--panel); border: 1px solid var(--line); }
+    .compare-card.forecast { border-top: 4px solid #8a5bd0; }
+    .compare-card.baseline { border-top: 4px solid var(--ink); }
+    .compare-date { font-family: var(--font-display); font-size: 32px; line-height: 1; }
+
+    .risk-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .risk-card {
+      position: relative;
+      padding: 15px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--line-strong);
+    }
+
+    .risk-card.red { border-top-color: var(--red); }
+    .risk-card.yellow { border-top-color: var(--amber); }
+    .risk-card.green { border-top-color: var(--green); }
+    .risk-card.unknown { border-top-color: var(--unknown); }
+    .risk-card-head { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+    .risk-object { color: var(--unknown); font-family: var(--font-mono); font-size: 10px; }
+    .risk-title { margin: 4px 0; font-size: 16px; }
+    .risk-value { margin: 12px 0; padding: 9px; background: var(--paper); font-size: 12px; }
+    .risk-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      min-height: 36px;
+      padding: 5px 10px;
+      color: var(--ink);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .chip[aria-pressed="true"] { color: white; background: var(--ink); border-color: var(--ink); }
+
+    .evidence-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(300px, .7fr);
+      gap: 14px;
+    }
+
+    .evidence-item {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) auto;
+      gap: 11px;
+      align-items: center;
+      min-height: 70px;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .file-glyph {
+      width: 38px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      color: var(--cyan);
+      background: var(--cyan-soft);
+      border: 1px solid #9dcfd5;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .audit-list { margin: 0; padding: 0; list-style: none; }
+    .audit-item {
+      position: relative;
+      margin-left: 13px;
+      padding: 0 14px 18px 19px;
+      border-left: 1px solid var(--line-strong);
+    }
+
+    .audit-item::before {
+      content: "";
+      position: absolute;
+      left: -5px;
+      top: 4px;
+      width: 9px;
+      height: 9px;
+      background: var(--signal);
+      border: 2px solid var(--panel);
+      box-shadow: 0 0 0 1px var(--line-strong);
+    }
+
+    .audit-time { color: var(--unknown); font-family: var(--font-mono); font-size: 9px; }
+    .audit-copy { margin-top: 3px; font-size: 12px; }
+
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .scenario-card {
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+    }
+
+    .scenario-card.active { border-color: var(--ink); box-shadow: 5px 5px 0 var(--ink); }
+    .scenario-no { color: var(--orange); font-family: var(--font-display); font-size: 34px; line-height: 1; }
+    .scenario-title { margin: 8px 0 5px; font-family: var(--font-display); font-size: 24px; }
+    .scenario-copy { color: var(--unknown); font-size: 12px; }
+    .scenario-progress { margin: 14px 0; }
+    .scenario-step {
+      min-height: 48px;
+      margin-top: auto;
+      padding: 10px;
+      background: var(--paper);
+      border-left: 3px solid var(--cyan);
+      font-size: 12px;
+    }
+
+    .scenario-actions { display: flex; gap: 7px; margin-top: 10px; }
+
+    .dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(10, 15, 13, .62);
+      backdrop-filter: blur(5px);
+    }
+
+    .dialog {
+      width: min(680px, 100%);
+      max-height: calc(100vh - 40px);
+      overflow: auto;
+      background: var(--panel);
+      border: 1px solid #68736e;
+      box-shadow: 14px 14px 0 rgba(10, 15, 13, .45);
+    }
+
+    .dialog-head {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 17px 18px;
+      color: white;
+      background: var(--ink);
+    }
+
+    .dialog-title { margin: 0; font-family: var(--font-display); font-size: 28px; }
+    .dialog-close { width: 44px; height: 44px; color: white; background: transparent; border: 1px solid #61706a; }
+    .dialog-body { padding: 18px; }
+    .dialog-actions {
+      position: sticky;
+      bottom: 0;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 13px 18px;
+      background: #eceae2;
+      border-top: 1px solid var(--line);
+    }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+    .field { display: grid; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-weight: 800; }
+    .field small { color: var(--unknown); }
+    .input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 10px;
+      color: var(--ink);
+      background: white;
+      border: 1px solid var(--line-strong);
+      border-radius: 0;
+    }
+
+    textarea.input { min-height: 92px; resize: vertical; }
+    .field-error { color: var(--red); font-size: 11px; }
+
+    .toast-region {
+      position: fixed;
+      z-index: 200;
+      right: 18px;
+      bottom: 18px;
+      width: min(390px, calc(100vw - 36px));
+      display: grid;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      display: grid;
+      grid-template-columns: 8px minmax(0, 1fr);
+      gap: 10px;
+      padding: 13px;
+      color: white;
+      background: var(--ink);
+      border: 1px solid #5b6963;
+      box-shadow: var(--shadow);
+      animation: toast-in .2s ease both;
+    }
+
+    .toast::before { content: ""; background: var(--signal); }
+    .toast.warning::before { background: var(--amber); }
+    .toast.error::before { background: var(--red); }
+    .toast strong { display: block; }
+    .toast span { color: #bdc7c2; font-size: 11px; }
+
+    .empty-state {
+      padding: 44px 20px;
+      color: var(--unknown);
+      text-align: center;
+    }
+
+    .empty-code {
+      display: block;
+      margin-bottom: 8px;
+      font-family: var(--font-display);
+      font-size: 50px;
+      color: var(--line-strong);
+    }
+
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes page-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-enter { animation: page-in .26s ease both; }
+
+    @media (max-width: 1280px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+      .split-layout { grid-template-columns: minmax(0, 1fr) 390px; }
+      .topbar-status .context-stat:first-child { display: none; }
+    }
+
+    @media (max-width: 1020px) {
+      :root { --sidebar: 216px; }
+      .topbar { grid-template-columns: 1fr; }
+      .topbar-status { display: none; }
+      .dashboard-grid, .evidence-layout { grid-template-columns: 1fr; }
+      .split-layout { grid-template-columns: 1fr; }
+      .inspector {
+        position: fixed;
+        z-index: 70;
+        inset: auto 0 0;
+        width: 100%;
+        max-height: 82vh;
+        border-width: 2px 0 0;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .app-shell { display: block; }
+      .sidebar {
+        transform: translateX(-100%);
+        transition: transform .18s ease;
+        box-shadow: 14px 0 30px rgba(0,0,0,.28);
+      }
+
+      body.menu-open .sidebar { transform: translateX(0); }
+      body.menu-open::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 35;
+        background: rgba(10,15,13,.52);
+      }
+
+      .main-shell { min-height: 100vh; }
+      .mobile-menu { display: inline-grid; place-items: center; flex: 0 0 auto; }
+      .topbar { min-height: auto; padding: 10px 14px; }
+      .topbar-main { gap: 10px; }
+      .context-selectors { margin-left: auto; }
+      .compact-field:first-child { display: none; }
+      .workspace { padding: 20px 14px 92px; }
+      .page-head { align-items: start; flex-direction: column; }
+      .page-actions { width: 100%; justify-content: flex-start; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .risk-grid, .scenario-grid, .compare-grid { grid-template-columns: 1fr; }
+      .plan-layout { grid-template-columns: 1fr; }
+      .version-list { display: flex; overflow-x: auto; }
+      .version-button { min-width: 210px; }
+      .state-rail { overflow-x: auto; grid-template-columns: repeat(5, 150px); }
+      .gate-track { overflow-x: auto; }
+      .gate-line { min-width: 700px; }
+      .data-table-wrap { display: none; }
+      .mobile-card-list { display: grid; gap: 8px; padding: 9px; }
+      .mobile-data-card {
+        padding: 13px;
+        background: white;
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--line-strong);
+      }
+      .mobile-data-card.red { border-left-color: var(--red); }
+      .mobile-data-card.yellow { border-left-color: var(--amber); }
+      .mobile-data-card.green { border-left-color: var(--green); }
+      .mobile-data-card.unknown { border-left-color: var(--unknown); }
+      .mobile-card-head { display: flex; justify-content: space-between; gap: 10px; }
+      .mobile-card-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin: 10px 0; }
+      .mobile-card-stat { padding: 7px; background: var(--paper); }
+      .mobile-card-stat span { display: block; color: var(--unknown); font-size: 9px; }
+      .mobile-card-stat strong { font-size: 11px; }
+      .button.small, .link-button, .chip, .segment { min-height: 44px; }
+    }
+
+    @media (max-width: 520px) {
+      .demo-banner { justify-content: flex-start; overflow: hidden; white-space: nowrap; }
+      .project-title { font-size: 20px; }
+      .compact-select { max-width: 112px; }
+      h1 { font-size: 38px; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
+      .kpi { min-height: 118px; padding: 12px; }
+      .kpi-value { font-size: 32px; }
+      .toolbar { align-items: stretch; }
+      .segmented { width: 100%; grid-template-columns: repeat(2, 1fr); }
+      .filter-field { flex: 1 1 calc(50% - 8px); min-width: 0; }
+      .toolbar-spacer { display: none; }
+      .scope-caption { width: 100%; }
+      .axis-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .dialog-backdrop { padding: 0; align-items: end; }
+      .dialog { width: 100%; max-height: 92vh; border-width: 2px 0 0; box-shadow: none; }
+      .page-actions .button { flex: 1 1 auto; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">跳到主要内容</a>
+  <div id="appRoot" class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="主导航">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <div class="brand-name">RINGFLOW</div>
+          <div class="brand-sub">BOM CONTROL / V7</div>
+        </div>
+      </div>
+      <div class="nav-label">Project cockpit</div>
+      <nav id="mainNav" class="main-nav"></nav>
+      <div class="sidebar-footer">
+        <div class="role-label">Demo role simulator</div>
+        <div id="roleSwitch" class="role-switch" role="group" aria-label="演示角色"></div>
+        <p class="demo-note">仅模拟界面返回。正式系统的字段和附件权限必须由服务端默认拒绝。</p>
+      </div>
+    </aside>
+    <div class="main-shell">
+      <div class="demo-banner">
+        <span>交互演示环境 · 数据均为 synthetic</span>
+        <code>PRD v1.1 / Interaction v1.3</code>
+      </div>
+      <header id="topbar" class="topbar"></header>
+      <main id="mainContent" class="workspace" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <div id="dialogRoot"></div>
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    "use strict";
+    const NAV_ITEMS = [
+      { id: "dashboard", label: "项目驾驶舱", glyph: "01" },
+      { id: "plan", label: "项目计划与基线", glyph: "02" },
+      { id: "bom", label: "BOM 控制塔", glyph: "03" },
+      { id: "risks", label: "Risk Room", glyph: "04" },
+      { id: "evidence", label: "证据与审计", glyph: "05" },
+      { id: "demo", label: "演示中心", glyph: "06" }
+    ];
+
+    const ROLES = {
+      PM: { label: "项目", full: "项目经理", user: "陈蔚" },
+      PROC: { label: "采购", full: "采购", user: "周宁" },
+      RD: { label: "研发", full: "研发", user: "李想" }
+    };
+
+    const RISK_LABELS = { red: "高风险", yellow: "关注", green: "无风险", unknown: "无法判断" };
+    const READINESS_LABELS = { ready: "Ready", conditional: "有条件 Ready", not_ready: "未就绪", waived: "已豁免", unknown: "无法判断" };
+    const EXEC_LABELS = { done: "已完成", in_progress: "进行中", blocked: "阻塞", not_started: "未开始", na: "不适用" };
+    const COMPLETENESS_LABELS = { complete: "数据完整", incomplete: "缺少数据", stale: "数据过期", conflicted: "数据冲突" };
+    const PLAN_STATES = [
+      { id: "FORECAST", en: "Working Forecast", zh: "当前预测" },
+      { id: "DRAFT", en: "Proposed Draft", zh: "计划草稿" },
+      { id: "PENDING", en: "Confirmation Pending", zh: "待确认" },
+      { id: "PUBLISHED", en: "Published Baseline", zh: "已发布基线" },
+      { id: "SUPERSEDED", en: "Superseded", zh: "历史基线" }
+    ];
+
+    const WORKFLOW_TEMPLATES = {
+      "电池": ["规格与法规", "供应方案", "样品验证", "认证/运输资料", "量产承诺", "检验入库"],
+      "EE": ["规格确认", "候选与样品", "工程验证", "替代批准", "选型结论", "采购交付", "检验可用"],
+      "结构料": ["DFM 需求包", "候选 DFM", "技术/商务评价", "中选", "最终 DFM", "工装制造", "T0–Tf", "生产入库"],
+      "PCBA": ["制造包确认", "可制造性", "长交期料齐套", "SMT 产能", "首件/测试", "量产入库"],
+      "复杂工艺": ["技术要求", "候选工艺", "样件验证", "产能确认", "量产参数", "检验入库"]
+    };
+
+    function makeWorkflow(category, current, blockedIndex) {
+      return WORKFLOW_TEMPLATES[category].map(function(name, index) {
+        let status = index < current ? "done" : index === current ? "current" : "not_started";
+        if (index === blockedIndex) status = "blocked";
+        return {
+          name: name,
+          status: status,
+          owner: index % 2 === 0 ? "研发" : "采购",
+          date: "2026-" + String(8 + Math.floor(index / 3)).padStart(2, "0") + "-" + String(8 + index * 3).padStart(2, "0")
+        };
+      });
+    }
+
+    function createInitialData() {
+      return {
+        project: {
+          id: "RF-2608-ATLAS",
+          name: "Atlas 智能穿戴平台",
+          builds: ["EVT", "DVT1", "DVT2", "PVT"],
+          build: "DVT2",
+          bomVersion: "BOM 3.2",
+          baselineVersion: "PLAN 1.4",
+          baselineDate: "2026-09-25",
+          forecastDate: "2026-09-30",
+          lastCalculated: "2026-08-05 23:48 CST",
+          calendar: "CN-SZ 2026.3"
+        },
+        gates: [
+          { id: "EVT", name: "EVT 验证", baseline: "2026-08-20", forecast: "2026-08-20", delta: 0, active: false },
+          { id: "DVT1", name: "DVT1 试产", baseline: "2026-09-05", forecast: "2026-09-07", delta: 2, active: false },
+          { id: "DVT2", name: "DVT2 试产", baseline: "2026-09-25", forecast: "2026-09-30", delta: 5, active: true },
+          { id: "PVT", name: "PVT 试产", baseline: "2026-10-20", forecast: "2026-10-25", delta: 5, active: false }
+        ],
+        plan: {
+          state: "FORECAST",
+          draft: null,
+          versions: [
+            { id: "PLAN 1.4", state: "PUBLISHED", date: "2026-08-01", author: "陈蔚", reason: "DVT 计划基线" },
+            { id: "PLAN 1.3", state: "SUPERSEDED", date: "2026-07-21", author: "陈蔚", reason: "结构件路径调整" },
+            { id: "PLAN 1.2", state: "SUPERSEDED", date: "2026-07-10", author: "陈蔚", reason: "BOM 3.1 切换" }
+          ],
+          confirmations: { PROC: false, RD: false },
+          draftReason: "",
+          forecastFresh: true
+        },
+        units: [
+          {
+            id: "PU-BAT-L-DVT2", partId: "PART-BAT-01", partNo: "BAT-4680-A", partName: "高倍率电池包",
+            category: "电池", path: "整机 / 左腕模组 / 电源组件", build: "DVT2", qty: 60,
+            needBy: "2026-09-18", forecast: "2026-09-24", delta: 6, risk: "red", readiness: "not_ready",
+            execution: "in_progress", completeness: "complete", owner: "采购 · 周宁", gate: "DVT2",
+            supplyRoute: "SR-BAT-S1", coverage: { required: 60, allocated: 32, status: "partial", source: "PO-260731-18" },
+            commercial: { currency: "CNY", exact: 36.80, baseline: 35.70, quote: "Q-BAT-2026-08-R2", validTo: "2026-08-31" },
+            workflow: makeWorkflow("电池", 3), equipment: [{ id: "EQ-CHK-01", name: "电池气密测试台", required: "2026-09-12", forecast: "2026-09-19", state: "planned", evidence: "EV-004" }],
+            action: { id: "ACT-001", title: "锁定第二批电芯并补齐运输鉴定", state: "in_progress", owner: "采购 · 周宁" },
+            riskTitle: "电芯供应与运输资料导致可用日晚 6 天",
+            riskRule: "ForecastAvailable > NeedBy",
+            impact: "DVT2 试产 · 左腕模组"
+          },
+          {
+            id: "PU-BAT-R-DVT2", partId: "PART-BAT-01", partNo: "BAT-4680-A", partName: "高倍率电池包",
+            category: "电池", path: "整机 / 右腕模组 / 电源组件", build: "DVT2", qty: 60,
+            needBy: "2026-09-20", forecast: "2026-09-22", delta: 2, risk: "yellow", readiness: "conditional",
+            execution: "in_progress", completeness: "complete", owner: "采购 · 周宁", gate: "DVT2",
+            supplyRoute: "SR-BAT-S2", coverage: { required: 60, allocated: 50, status: "partial", source: "STOCK-SZ-0805" },
+            commercial: { currency: "CNY", exact: 36.80, baseline: 35.70, quote: "Q-BAT-2026-08-R2", validTo: "2026-08-31" },
+            workflow: makeWorkflow("电池", 4), equipment: [],
+            action: { id: "ACT-002", title: "确认库存质量释放", state: "in_progress", owner: "采购 · 周宁" },
+            riskTitle: "质量冻结库存尚未全部释放",
+            riskRule: "Coverage < Required",
+            impact: "DVT2 试产 · 右腕模组"
+          },
+          {
+            id: "PU-CNC-A-DVT2", partId: "PART-CNC-01", partNo: "CNC-FRAME-A", partName: "CNC 铝合金中框",
+            category: "结构料", path: "整机 / 主框架 / A 面中框", build: "DVT2", qty: 120,
+            needBy: "2026-09-16", forecast: "2026-09-21", delta: 5, risk: "red", readiness: "not_ready",
+            execution: "blocked", completeness: "complete", owner: "研发 · 李想", gate: "DVT2",
+            supplyRoute: "SR-CNC-S1", coverage: { required: 120, allocated: 120, status: "full", source: "PO-260725-07" },
+            commercial: { currency: "CNY", exact: 118.00, baseline: 112.00, quote: "Q-CNC-2026-07-R3", validTo: "2026-09-15" },
+            workflow: makeWorkflow("结构料", 4, 4), equipment: [{ id: "EQ-CHK-02", name: "五轴精雕机", required: "2026-09-08", forecast: "2026-09-08", state: "ready", evidence: "EV-006" }],
+            action: { id: "ACT-003", title: "关闭最终 DFM 壁厚冲突", state: "in_progress", owner: "研发 · 李想" },
+            riskTitle: "最终 DFM 未冻结，工装启动晚 5 天",
+            riskRule: "FinalDFM != Approved",
+            impact: "DVT2 试产 · 主框架"
+          },
+          {
+            id: "PU-CNC-B-DVT2", partId: "PART-CNC-01", partNo: "CNC-FRAME-A", partName: "CNC 铝合金中框",
+            category: "结构料", path: "整机 / 主框架 / B 面中框", build: "DVT2", qty: 120,
+            needBy: "2026-09-22", forecast: "2026-09-18", delta: -4, risk: "green", readiness: "ready",
+            execution: "done", completeness: "complete", owner: "研发 · 李想", gate: "DVT2",
+            supplyRoute: "SR-CNC-S1", coverage: { required: 120, allocated: 120, status: "full", source: "PO-260725-07" },
+            commercial: { currency: "CNY", exact: 118.00, baseline: 112.00, quote: "Q-CNC-2026-07-R3", validTo: "2026-09-15" },
+            workflow: makeWorkflow("结构料", 8), equipment: [],
+            action: null, riskTitle: "供应与工装满足目标", riskRule: "Slack >= 3d", impact: "DVT2 试产 · 主框架"
+          },
+          {
+            id: "PU-PCBA-M-DVT2", partId: "PART-PCBA-01", partNo: "PCBA-MAIN-B", partName: "主控 PCBA",
+            category: "PCBA", path: "整机 / 主控模组 / 主板", build: "DVT2", qty: 130,
+            needBy: "2026-09-15", forecast: null, delta: null, risk: "unknown", readiness: "unknown",
+            execution: "in_progress", completeness: "incomplete", owner: "采购 · 周宁", gate: "DVT2",
+            supplyRoute: "SR-PCBA-S1", coverage: { required: 130, allocated: 92, status: "unknown", source: "PO-260802-11" },
+            commercial: { currency: "CNY", exact: 246.50, baseline: 238.00, quote: "Q-PCBA-2026-08-R1", validTo: "2026-08-20" },
+            workflow: makeWorkflow("PCBA", 2, 2), equipment: [{ id: "EQ-CHK-03", name: "ICT 测试治具", required: "2026-09-05", forecast: null, state: "unknown", evidence: null }],
+            action: { id: "ACT-004", title: "补齐 MCU 承诺交期与 ICT 计划", state: "in_progress", owner: "采购 · 周宁" },
+            riskTitle: "MCU 承诺 LT 与 ICT 就绪日缺失",
+            riskRule: "RequiredInputMissing",
+            impact: "DVT2 试产 · 主控模组"
+          },
+          {
+            id: "PU-CAM-DVT2", partId: "PART-CAM-01", partNo: "CAM-MOD-8M", partName: "8M 摄像头模组",
+            category: "EE", path: "整机 / 视觉模组 / 前置摄像头", build: "DVT2", qty: 125,
+            needBy: "2026-09-17", forecast: "2026-09-18", delta: 1, risk: "yellow", readiness: "conditional",
+            execution: "in_progress", completeness: "complete", owner: "研发 · 李想", gate: "DVT2",
+            supplyRoute: "SR-CAM-S2", coverage: { required: 125, allocated: 125, status: "full", source: "PO-260801-03" },
+            commercial: { currency: "CNY", exact: 72.30, baseline: 70.90, quote: "Q-CAM-2026-08-R2", validTo: "2026-09-05" },
+            workflow: makeWorkflow("EE", 3), equipment: [],
+            action: { id: "ACT-005", title: "完成低照度验证并批准选型", state: "in_progress", owner: "研发 · 李想" },
+            riskTitle: "低照度验证未完成，余量仅 1 天",
+            riskRule: "Slack < 3d",
+            impact: "DVT2 试产 · 视觉模组"
+          },
+          {
+            id: "PU-FPC-DVT2", partId: "PART-FPC-01", partNo: "FPC-CONN-24", partName: "24Pin FPC 连接器",
+            category: "EE", path: "整机 / 主控模组 / FPC 连接", build: "DVT2", qty: 260,
+            needBy: "2026-09-14", forecast: "2026-09-10", delta: -4, risk: "green", readiness: "ready",
+            execution: "done", completeness: "complete", owner: "采购 · 周宁", gate: "DVT2",
+            supplyRoute: "SR-FPC-S1", coverage: { required: 260, allocated: 260, status: "full", source: "STOCK-SZ-0804" },
+            commercial: { currency: "CNY", exact: 2.18, baseline: 2.25, quote: "Q-FPC-2026-08-R1", validTo: "2026-10-01" },
+            workflow: makeWorkflow("EE", 7), equipment: [],
+            action: null, riskTitle: "库存与验证满足目标", riskRule: "Slack >= 3d", impact: "DVT2 试产 · 主控模组"
+          },
+          {
+            id: "PU-PVD-DVT2", partId: "PART-PVD-01", partNo: "PVD-HOUSING-G", partName: "PVD 装饰外壳",
+            category: "复杂工艺", path: "整机 / 外观件 / 上装饰壳", build: "DVT2", qty: 140,
+            needBy: "2026-09-19", forecast: null, delta: null, risk: "unknown", readiness: "unknown",
+            execution: "blocked", completeness: "stale", owner: "采购 · 周宁", gate: "DVT2",
+            supplyRoute: "SR-PVD-S1", coverage: { required: 140, allocated: 80, status: "unknown", source: "CAP-SNAP-0728" },
+            commercial: { currency: "CNY", exact: 46.20, baseline: 44.50, quote: "Q-PVD-2026-07-R2", validTo: "2026-08-03" },
+            workflow: makeWorkflow("复杂工艺", 3, 3), equipment: [{ id: "EQ-CHK-04", name: "PVD 镀膜线", required: "2026-09-10", forecast: "2026-09-12", state: "planned", evidence: "EV-008" }],
+            action: { id: "ACT-006", title: "刷新共享镀膜线负荷与预留", state: "in_progress", owner: "采购 · 周宁" },
+            riskTitle: "产能快照已过期，无法判断共享资源负荷",
+            riskRule: "CapacitySnapshot.Stale",
+            impact: "DVT2 试产 · 外观件"
+          }
+        ],
+        evidence: [
+          { id: "EV-001", name: "电池规格与运输要求_v3.pdf", type: "PDF", version: "v3", object: "BAT-4680-A", owner: "李想", time: "2026-08-05 18:20", state: "active", synthetic: true },
+          { id: "EV-002", name: "电芯供应承诺_20260805.xlsx", type: "XLSX", version: "v1", object: "SR-BAT-S1", owner: "周宁", time: "2026-08-05 20:41", state: "active", synthetic: true },
+          { id: "EV-003", name: "摄像头低照度验证记录.pdf", type: "PDF", version: "draft", object: "CAM-MOD-8M", owner: "李想", time: "2026-08-05 17:12", state: "draft", synthetic: true },
+          { id: "EV-004", name: "气密测试台安装计划.pdf", type: "PDF", version: "v2", object: "EQ-CHK-01", owner: "周宁", time: "2026-08-04 15:08", state: "active", synthetic: true },
+          { id: "EV-006", name: "五轴精雕机参数验收.pdf", type: "PDF", version: "v1", object: "EQ-CHK-02", owner: "李想", time: "2026-08-03 11:30", state: "active", synthetic: true },
+          { id: "EV-008", name: "PVD 镀膜线周负荷快照.xlsx", type: "XLSX", version: "2026-W31", object: "EQ-CHK-04", owner: "周宁", time: "2026-07-28 09:10", state: "stale", synthetic: true }
+        ],
+        audit: [
+          { id: 1, time: "2026-08-05 23:48", actor: "系统", action: "完成 CalculationRun CR-260805-2348", object: "PLAN 1.4 / BOM 3.2" },
+          { id: 2, time: "2026-08-05 20:43", actor: "周宁", action: "确认供应快照版本", object: "STOCK-SZ-0805" },
+          { id: 3, time: "2026-08-05 18:22", actor: "李想", action: "上传电池规格证据", object: "EV-001" },
+          { id: 4, time: "2026-08-05 16:05", actor: "陈蔚", action: "查看计划基线差异", object: "PLAN 1.4" }
+        ],
+        scenarios: {
+          plan: { step: 0, total: 5, active: false, done: false },
+          supply: { step: 0, total: 4, active: false, done: false },
+          ee: { step: 0, total: 4, active: false, done: false },
+          dfm: { step: 0, total: 4, active: false, done: false },
+          action: { step: 0, total: 4, active: false, done: false },
+          price: { step: 0, total: 3, active: false, done: false },
+          equipment: { step: 0, total: 4, active: false, done: false }
+        }
+      };
+    }
+
+    const STORAGE_KEY = "ringflow-demo-v7-data";
+    const DEFAULT_UI = {
+      view: "dashboard",
+      role: "PM",
+      build: "DVT2",
+      bomMode: "aggregate",
+      riskFilter: "all",
+      categoryFilter: "all",
+      selected: null,
+      inspectorTab: "overview",
+      evidenceMode: "evidence"
+    };
+
+    let data = loadData();
+    let ui = Object.assign({}, DEFAULT_UI, readHash());
+    let lastDialogTrigger = null;
+    let activeDialog = null;
+
+    function loadData() {
+      try {
+        const saved = sessionStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : createInitialData();
+      } catch (error) {
+        return createInitialData();
+      }
+    }
+
+    function saveData() {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function resetData() {
+      data = createInitialData();
+      saveData();
+    }
+
+    function esc(value) {
+      return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function readHash() {
+      const raw = location.hash.replace(/^#/, "");
+      const params = new URLSearchParams(raw);
+      const result = {};
+      if (NAV_ITEMS.some(function(item) { return item.id === params.get("view"); })) result.view = params.get("view");
+      if (ROLES[params.get("demoRole")]) result.role = params.get("demoRole");
+      if (params.get("build")) result.build = params.get("build");
+      if (["aggregate", "occurrence"].includes(params.get("bomMode"))) result.bomMode = params.get("bomMode");
+      if (params.get("risk")) result.riskFilter = params.get("risk");
+      if (params.get("category")) result.categoryFilter = params.get("category");
+      if (params.get("selected")) result.selected = params.get("selected");
+      if (params.get("inspectorTab")) result.inspectorTab = params.get("inspectorTab");
+      if (["evidence", "audit"].includes(params.get("evidenceMode"))) result.evidenceMode = params.get("evidenceMode");
+      return result;
+    }
+
+    function writeHash(push) {
+      const params = new URLSearchParams();
+      params.set("view", ui.view);
+      params.set("build", ui.build);
+      params.set("demoRole", ui.role);
+      if (ui.view === "bom") {
+        params.set("bomMode", ui.bomMode);
+        if (ui.riskFilter !== "all") params.set("risk", ui.riskFilter);
+        if (ui.categoryFilter !== "all") params.set("category", ui.categoryFilter);
+      }
+      if (ui.view === "risks" && ui.riskFilter !== "all") params.set("risk", ui.riskFilter);
+      if (ui.view === "evidence") params.set("evidenceMode", ui.evidenceMode);
+      if (ui.selected) {
+        params.set("selected", ui.selected);
+        params.set("inspectorTab", ui.inspectorTab);
+      }
+      const next = "#" + params.toString();
+      if (push) history.pushState(null, "", next);
+      else history.replaceState(null, "", next);
+    }
+
+    function navigate(view, push) {
+      ui.view = view;
+      ui.selected = null;
+      document.body.classList.remove("menu-open");
+      writeHash(push !== false);
+      renderApp();
+      requestAnimationFrame(function() {
+        document.getElementById("mainContent").focus({ preventScroll: true });
+      });
+    }
+
+    function roleName() { return ROLES[ui.role].full + " · " + ROLES[ui.role].user; }
+    function currentUnits() { return data.units.filter(function(unit) { return unit.build === ui.build; }); }
+
+    function worstRisk(values) {
+      const order = { red: 4, yellow: 3, unknown: 2, green: 1 };
+      return values.slice().sort(function(a, b) { return order[b] - order[a]; })[0] || "unknown";
+    }
+
+    function worstCompleteness(values) {
+      const order = { conflicted: 4, stale: 3, incomplete: 2, complete: 1 };
+      return values.slice().sort(function(a, b) { return order[b] - order[a]; })[0] || "incomplete";
+    }
+
+    function aggregateParts(units) {
+      const map = new Map();
+      units.forEach(function(unit) {
+        if (!map.has(unit.partId)) {
+          map.set(unit.partId, {
+            partId: unit.partId, partNo: unit.partNo, partName: unit.partName, category: unit.category,
+            occurrences: [], qty: 0, needBy: unit.needBy, forecast: unit.forecast, risk: unit.risk,
+            readiness: unit.readiness, execution: unit.execution, completeness: unit.completeness, owner: unit.owner
+          });
+        }
+        const part = map.get(unit.partId);
+        part.occurrences.push(unit);
+        part.qty += unit.qty;
+        if (unit.needBy < part.needBy) part.needBy = unit.needBy;
+        if (!part.forecast || (unit.forecast && unit.forecast > part.forecast)) part.forecast = unit.forecast;
+        part.risk = worstRisk(part.occurrences.map(function(x) { return x.risk; }));
+        part.completeness = worstCompleteness(part.occurrences.map(function(x) { return x.completeness; }));
+        part.readiness = part.occurrences.some(function(x) { return x.readiness === "not_ready"; }) ? "not_ready" :
+          part.occurrences.every(function(x) { return x.readiness === "ready"; }) ? "ready" : "conditional";
+        part.execution = part.occurrences.some(function(x) { return x.execution === "blocked"; }) ? "blocked" :
+          part.occurrences.every(function(x) { return x.execution === "done"; }) ? "done" : "in_progress";
+      });
+      return Array.from(map.values());
+    }
+
+    function getMetrics() {
+      const units = currentUnits();
+      const count = function(key, value) { return units.filter(function(unit) { return unit[key] === value; }).length; };
+      return {
+        units: units.length,
+        parts: aggregateParts(units).length,
+        red: count("risk", "red"),
+        yellow: count("risk", "yellow"),
+        unknown: count("risk", "unknown"),
+        green: count("risk", "green"),
+        uncovered: units.filter(function(unit) { return unit.coverage.status !== "full"; }).length,
+        myActions: units.filter(function(unit) {
+          return unit.action && unit.action.state !== "done" &&
+            ((ui.role === "PROC" && unit.action.owner.indexOf("采购") >= 0) ||
+             (ui.role === "RD" && unit.action.owner.indexOf("研发") >= 0) ||
+             ui.role === "PM");
+        }).length
+      };
+    }
+
+    function filteredUnits() {
+      return currentUnits().filter(function(unit) {
+        const riskOK = ui.riskFilter === "all" || unit.risk === ui.riskFilter;
+        const categoryOK = ui.categoryFilter === "all" || unit.category === ui.categoryFilter;
+        return riskOK && categoryOK;
+      });
+    }
+
+    function riskBadge(value) {
+      return '<span class="badge ' + esc(value) + '">' + esc(RISK_LABELS[value]) + '</span>';
+    }
+
+    function statusBadge(kind, value) {
+      const labelMap = kind === "readiness" ? READINESS_LABELS : kind === "execution" ? EXEC_LABELS : COMPLETENESS_LABELS;
+      let tone = "neutral";
+      if (value === "ready" || value === "done" || value === "complete") tone = "green";
+      if (value === "conditional" || value === "in_progress" || value === "stale") tone = "yellow";
+      if (value === "not_ready" || value === "blocked" || value === "conflicted") tone = "red";
+      if (value === "unknown" || value === "incomplete" || value === "not_started") tone = "unknown";
+      if (value === "waived") tone = "accepted";
+      return '<span class="badge ' + tone + '">' + esc(labelMap[value] || value) + '</span>';
+    }
+
+    function formatDate(value) { return value || "—"; }
+    function signedDays(delta) {
+      if (delta == null) return "无法计算";
+      if (delta > 0) return "晚 " + delta + " 天";
+      if (delta < 0) return "提前 " + Math.abs(delta) + " 天";
+      return "按期";
+    }
+
+    function priceView(unit) {
+      const c = unit.commercial;
+      if (ui.role === "PROC") {
+        return {
+          title: c.currency + " " + c.exact.toFixed(2),
+          detail: "基准 " + c.currency + " " + c.baseline.toFixed(2) + " · " + c.quote,
+          exact: true
+        };
+      }
+      if (ui.role === "PM") {
+        const pct = Math.round((c.exact / c.baseline - 1) * 100);
+        return { title: pct > 0 ? "较基准 +" + pct + "%" : "较基准 " + pct + "%", detail: "报价有效 · 精确值需临时授权", exact: false };
+      }
+      return { title: "报价已具备", detail: "研发角色不返回精确金额", exact: false };
+    }
+
+    function addAudit(action, object, actor) {
+      const now = new Date();
+      const stamp = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0") + " " + String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+      data.audit.unshift({ id: Date.now(), time: stamp, actor: actor || roleName(), action: action, object: object });
+    }
+
+    function toast(title, detail, tone) {
+      const region = document.getElementById("toastRegion");
+      region.replaceChildren();
+      const node = document.createElement("div");
+      node.className = "toast " + (tone || "");
+      node.setAttribute("role", tone === "error" ? "alert" : "status");
+      node.innerHTML = "<div><strong>" + esc(title) + "</strong><span>" + esc(detail || "") + "</span></div>";
+      region.appendChild(node);
+      window.setTimeout(function() { node.remove(); }, 4200);
+    }
+
+    function findUnit(id) {
+      return data.units.find(function(unit) { return unit.id === id; }) || null;
+    }
+
+    function requireRole(roles, action) {
+      if (roles.includes(ui.role)) return true;
+      addAudit("拒绝越权操作：" + action, "AuthorizationPolicy", "系统");
+      saveData();
+      toast("没有权限", roleName() + "不能执行“" + action + "”", "error");
+      return false;
+    }
+
+    function renderApp() {
+      renderNav();
+      renderRoleSwitch();
+      renderTopbar();
+      const main = document.getElementById("mainContent");
+      const renderers = {
+        dashboard: renderDashboard,
+        plan: renderPlan,
+        bom: renderBom,
+        risks: renderRisks,
+        evidence: renderEvidence,
+        demo: renderDemo
+      };
+      main.innerHTML = renderers[ui.view]();
+      main.classList.remove("page-enter");
+      requestAnimationFrame(function() { main.classList.add("page-enter"); });
+      document.title = (NAV_ITEMS.find(function(x) { return x.id === ui.view; }) || NAV_ITEMS[0]).label + " · RingFlow v7";
+    }
+
+    function renderNav() {
+      const nav = document.getElementById("mainNav");
+      nav.innerHTML = NAV_ITEMS.map(function(item) {
+        return `<button class="nav-button" type="button" data-action="navigate" data-view="${item.id}" aria-current="${ui.view === item.id ? "page" : "false"}">
+          <span class="nav-glyph" aria-hidden="true">${item.glyph}</span>
+          <span>${item.label}</span>
+        </button>`;
+      }).join("");
+    }
+
+    function renderRoleSwitch() {
+      const root = document.getElementById("roleSwitch");
+      root.innerHTML = Object.keys(ROLES).map(function(key) {
+        return `<button class="role-button" type="button" data-action="role" data-role="${key}" aria-pressed="${ui.role === key}">${ROLES[key].label}</button>`;
+      }).join("");
+    }
+
+    function renderTopbar() {
+      const role = ROLES[ui.role];
+      document.getElementById("topbar").innerHTML = `
+        <div class="topbar-main">
+          <button class="mobile-menu" type="button" data-action="menu" aria-label="打开主导航" aria-expanded="false">☰</button>
+          <div class="project-context">
+            <div class="project-kicker">${esc(data.project.id)} · ${esc(role.full)}视图</div>
+            <div class="project-title">${esc(data.project.name)}</div>
+          </div>
+          <div class="context-selectors">
+            <div class="compact-field">
+              <label for="bomVersionSelect">BOM 版本</label>
+              <select id="bomVersionSelect" class="compact-select" disabled aria-label="BOM 版本">
+                <option>${esc(data.project.bomVersion)}</option>
+              </select>
+            </div>
+            <div class="compact-field">
+              <label for="buildSelect">Build</label>
+              <select id="buildSelect" class="compact-select" data-action="build" aria-label="当前 Build">
+                ${data.project.builds.map(function(build) { return '<option value="' + esc(build) + '"' + (ui.build === build ? ' selected' : '') + '>' + esc(build) + '</option>'; }).join("")}
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="topbar-status" aria-label="当前版本上下文">
+          <div class="context-stat"><span>Published baseline</span><strong>${esc(data.project.baselineVersion)}</strong></div>
+          <div class="context-stat"><span>Latest forecast</span><strong>${esc(data.project.forecastDate)}</strong></div>
+          <div class="context-stat"><span>Data scope</span><strong>${getMetrics().units} PlanUnits</strong></div>
+        </div>
+      `;
+    }
+
+    function pageHead(eyebrow, title, summary, actions) {
+      return `
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">${eyebrow}</div>
+            <h1>${title}</h1>
+            <p class="page-summary">${summary}</p>
+          </div>
+          <div class="page-actions">${actions || ""}</div>
+        </div>
+      `;
+    }
+
+    function renderDashboard() {
+      const m = getMetrics();
+      const kpis = [
+        { label: "关键计划单元", value: m.units, foot: m.parts + " 个物料 · " + ui.build, tone: "" },
+        { label: "高风险", value: m.red, foot: "PlanUnit 口径 · 可下钻", tone: "red" },
+        { label: "关注项", value: m.yellow, foot: "余量不足或承诺不稳", tone: "yellow" },
+        { label: "无法判断", value: m.unknown, foot: "缺数 / 过期 / 冲突", tone: "unknown" },
+        { label: "供应未完全覆盖", value: m.uncovered, foot: "含 Unknown，不重复计数", tone: "yellow" },
+        { label: "需要我处理", value: m.myActions, foot: roleName(), tone: "info" }
+      ];
+      const urgent = currentUnits().filter(function(unit) { return unit.risk === "red" || unit.risk === "unknown"; }).slice(0, 4);
+      const actions = '<button class="button primary" type="button" data-action="navigate" data-view="risks">进入 Risk Room</button>';
+      return `
+        ${pageHead("Project cockpit / single source of truth", "项目驾驶舱",
+          "所有数字均以 " + data.project.bomVersion + "、" + ui.build + "、" + data.project.baselineVersion + " 和最新计算 " + data.project.lastCalculated + " 为统一口径。",
+          actions)}
+        <section class="kpi-grid" aria-label="项目指标">
+          ${kpis.map(function(kpi, index) {
+            return `<button class="kpi" type="button" data-index="0${index + 1}" data-action="kpi" data-risk="${kpi.tone}">
+              <span class="kpi-label">${kpi.label}</span>
+              <span class="kpi-value">${kpi.value}<small>项</small></span>
+              <span class="kpi-foot">${kpi.foot}</span>
+            </button>`;
+          }).join("")}
+        </section>
+        <div class="dashboard-grid">
+          <section class="surface">
+            <div class="section-bar">
+              <h2 class="section-title"><span class="section-index">A1</span> Build / Gate 风险轨道</h2>
+              <span class="scope-caption">基线 vs 当前预测 · ${esc(data.project.calendar)}</span>
+            </div>
+            <div class="gate-track">
+              <div class="gate-line" role="list" aria-label="项目节点">
+                ${data.gates.map(function(gate) {
+                  const classes = ["gate-node", gate.active ? "active" : "", gate.delta >= 5 ? "risk" : ""].join(" ");
+                  return `<button class="${classes}" type="button" role="listitem" data-action="gate" data-gate="${gate.id}">
+                    <span class="gate-dot" aria-hidden="true">${gate.id.slice(0,2)}</span>
+                    <span class="gate-name">${gate.name}</span>
+                    <span class="gate-date">预测 ${gate.forecast}</span>
+                    ${gate.delta > 0 ? '<span class="gate-delta">较基线 +' + gate.delta + ' 天</span>' : '<span class="gate-delta" style="color:var(--green);background:var(--green-soft)">按基线</span>'}
+                  </button>`;
+                }).join("")}
+              </div>
+            </div>
+          </section>
+          <div class="stack">
+            <section class="surface">
+              <div class="section-bar">
+                <h2 class="section-title"><span class="section-index">A2</span> 需要我处理</h2>
+                <button class="link-button" type="button" data-action="navigate" data-view="risks">查看全部</button>
+              </div>
+              <ul class="signal-list">
+                ${currentUnits().filter(function(unit) { return unit.action && unit.action.state !== "done"; }).slice(0,3).map(function(unit, index) {
+                  return `<li class="signal-item">
+                    <span class="signal-index">0${index + 1}</span>
+                    <div class="signal-copy"><strong>${esc(unit.action.title)}</strong><span>${esc(unit.partNo)} · ${esc(unit.action.owner)}</span></div>
+                    ${riskBadge(unit.risk)}
+                  </li>`;
+                }).join("")}
+              </ul>
+            </section>
+            <section class="surface">
+              <div class="section-bar">
+                <h2 class="section-title"><span class="section-index">A3</span> 数据可信度</h2>
+                ${statusBadge("completeness", m.unknown ? "incomplete" : "complete")}
+              </div>
+              <div style="padding:14px">
+                <div class="progress" aria-label="数据完整度"><span style="width:${Math.round((m.units - m.unknown) / m.units * 100)}%"></span></div>
+                <p class="small-text muted" style="margin:8px 0 0">${m.units - m.unknown} / ${m.units} 个 PlanUnit 可完整计算；Unknown 不计入绿色。</p>
+              </div>
+            </section>
+          </div>
+          <section class="surface">
+            <div class="section-bar">
+              <h2 class="section-title"><span class="section-index">A4</span> 高影响路径</h2>
+              <span class="scope-caption">按 Gate 影响和风险等级排序</span>
+            </div>
+            <ul class="signal-list">
+              ${urgent.map(function(unit, index) {
+                return `<li class="signal-item">
+                  <span class="signal-index">${String(index + 1).padStart(2,"0")}</span>
+                  <div class="signal-copy"><strong>${esc(unit.riskTitle)}</strong><span>${esc(unit.path)} · ${esc(unit.impact)}</span></div>
+                  <button class="button small" type="button" data-action="open-unit" data-unit="${unit.id}">查看链路</button>
+                </li>`;
+              }).join("")}
+            </ul>
+          </section>
+          <section class="surface">
+            <div class="section-bar">
+              <h2 class="section-title"><span class="section-index">A5</span> 最近变化</h2>
+              <button class="link-button" type="button" data-action="navigate" data-view="evidence">审计记录</button>
+            </div>
+            <ul class="audit-list" style="padding:14px 12px 0">
+              ${data.audit.slice(0,4).map(function(item) {
+                return `<li class="audit-item"><span class="audit-time">${esc(item.time)} · ${esc(item.actor)}</span><div class="audit-copy"><strong>${esc(item.action)}</strong><br><span class="muted">${esc(item.object)}</span></div></li>`;
+              }).join("")}
+            </ul>
+          </section>
+        </div>
+      `;
+    }
+
+    function planStateIndex() {
+      const map = { FORECAST: 0, DRAFT: 1, PENDING: 2, PUBLISHED: 3, SUPERSEDED: 4 };
+      return map[data.plan.state] == null ? 0 : map[data.plan.state];
+    }
+
+    function renderPlanActions() {
+      if (data.plan.state === "FORECAST" || data.plan.state === "PUBLISHED") {
+        return '<button class="button primary" type="button" data-action="open-plan-draft"' + (ui.role !== "PM" ? ' disabled title="仅项目经理可创建计划草稿"' : '') + '>从当前预测创建草稿</button>';
+      }
+      if (data.plan.state === "DRAFT") {
+        return '<button class="button ghost" type="button" data-action="withdraw-draft">放弃草稿</button>' +
+          '<button class="button primary" type="button" data-action="submit-confirmation"' + (ui.role !== "PM" ? ' disabled' : '') + '>提交确认</button>';
+      }
+      if (data.plan.state === "PENDING") {
+        if (ui.role === "PROC" || ui.role === "RD") {
+          const confirmed = data.plan.confirmations[ui.role];
+          return '<button class="button primary" type="button" data-action="confirm-plan"' + (confirmed ? ' disabled' : '') + '>' + (confirmed ? '已确认' : '确认专业影响') + '</button>';
+        }
+        const allConfirmed = data.plan.confirmations.PROC && data.plan.confirmations.RD;
+        return '<button class="button ghost" type="button" data-action="withdraw-draft">撤回</button>' +
+          '<button class="button primary" type="button" data-action="publish-plan"' + (!allConfirmed ? ' disabled title="采购和研发确认后才能发布"' : '') + '>发布基线</button>';
+      }
+      return "";
+    }
+
+    function renderPlan() {
+      const stateIndex = planStateIndex();
+      const actions = renderPlanActions();
+      const draft = data.plan.draft;
+      return `
+        ${pageHead("Versioned planning / no silent overwrite", "项目计划与基线",
+          "当前预测、计划草稿与已发布基线严格分离。任何试算都不会覆盖 " + data.project.baselineVersion + "。",
+          actions)}
+        <div class="plan-layout">
+          <aside class="surface" aria-label="计划版本">
+            <div class="section-bar"><h2 class="section-title"><span class="section-index">B1</span> 版本</h2></div>
+            <div class="version-list">
+              <button class="version-button" type="button" aria-current="${data.plan.state === "FORECAST"}">
+                <strong><span>当前预测</span><span class="badge info">LIVE</span></strong>
+                <small>CalculationRun · ${esc(data.project.lastCalculated)}</small>
+              </button>
+              ${draft ? `<button class="version-button" type="button" aria-current="${["DRAFT","PENDING"].includes(data.plan.state)}">
+                <strong><span>PLAN 1.5 草稿</span>${statusBadge("execution", data.plan.state === "DRAFT" ? "in_progress" : "blocked")}</strong>
+                <small>基于 ${esc(draft.baseVersion)} · ${esc(draft.reason)}</small>
+              </button>` : ""}
+              ${data.plan.versions.map(function(version) {
+                return `<button class="version-button" type="button" aria-current="${version.id === data.project.baselineVersion && data.plan.state === "PUBLISHED"}">
+                  <strong><span>${esc(version.id)}</span><span class="badge ${version.state === "PUBLISHED" ? "green" : "neutral"}">${version.state === "PUBLISHED" ? "BASELINE" : "HISTORY"}</span></strong>
+                  <small>${esc(version.date)} · ${esc(version.reason)}</small>
+                </button>`;
+              }).join("")}
+            </div>
+          </aside>
+          <div class="stack">
+            <section class="surface">
+              <div class="section-bar">
+                <h2 class="section-title"><span class="section-index">B2</span> 发布状态机</h2>
+                <span class="scope-caption">Working Forecast → Published Baseline</span>
+              </div>
+              <div style="padding:0 16px 16px">
+                <div class="state-rail" aria-label="计划状态">
+                  ${PLAN_STATES.map(function(state, index) {
+                    const cls = index === stateIndex ? "active" : index < stateIndex ? "done" : "";
+                    return `<div class="state-node ${cls}"><span>0${index + 1} · ${state.en}</span><strong>${state.zh}</strong></div>`;
+                  }).join("")}
+                </div>
+                ${data.plan.state === "PENDING" ? `
+                  <div class="callout warning">
+                    <strong>确认进度 · ${Number(data.plan.confirmations.PROC) + Number(data.plan.confirmations.RD)} / 2</strong>
+                    采购 ${data.plan.confirmations.PROC ? "已确认" : "待确认"} · 研发 ${data.plan.confirmations.RD ? "已确认" : "待确认"}。项目经理不能单方面发布影响外部承诺的计划。
+                  </div>` : ""}
+                ${draft && !data.plan.forecastFresh ? '<div class="callout danger"><strong>草稿基于旧预测</strong>输入已变化，必须刷新影响分析后才能提交。</div>' : ""}
+              </div>
+            </section>
+            <section class="compare-grid" aria-label="基线与预测对比">
+              <article class="compare-card baseline">
+                <span class="eyebrow">Published baseline</span>
+                <h2>${esc(data.project.baselineVersion)}</h2>
+                <div class="compare-date">${esc(data.project.baselineDate)}</div>
+                <p class="small-text muted">DVT2 正式计划 · 已确认 · 只读</p>
+              </article>
+              <article class="compare-card forecast">
+                <span class="eyebrow">Working forecast</span>
+                <h2>CR-260805-2348</h2>
+                <div class="compare-date">${esc(data.project.forecastDate)}</div>
+                <p class="small-text"><span class="delta-late">较基线晚 5 天</span> · ${esc(data.project.calendar)}</p>
+              </article>
+            </section>
+            <section class="surface">
+              <div class="section-bar">
+                <h2 class="section-title"><span class="section-index">B3</span> Gate 差异</h2>
+                <span class="scope-caption">完整年份 · 项目时区 Asia/Shanghai</span>
+              </div>
+              <div class="data-table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Gate</th><th>已发布基线</th><th>当前预测</th><th>差异</th><th>影响 PlanUnits</th><th>状态</th></tr></thead>
+                  <tbody>
+                    ${data.gates.map(function(gate) {
+                      const affected = currentUnits().filter(function(unit) { return unit.gate === gate.id && unit.risk !== "green"; }).length;
+                      return `<tr>
+                        <td><span class="cell-title">${esc(gate.name)}</span><span class="cell-sub">${esc(gate.id)}</span></td>
+                        <td class="mono">${gate.baseline}</td><td class="mono">${gate.forecast}</td>
+                        <td class="${gate.delta > 0 ? "delta-late" : "delta-safe"}">${signedDays(gate.delta)}</td>
+                        <td>${affected} / ${currentUnits().filter(function(unit) { return unit.gate === gate.id; }).length}</td>
+                        <td>${gate.delta >= 5 ? riskBadge("red") : gate.delta > 0 ? riskBadge("yellow") : riskBadge("green")}</td>
+                      </tr>`;
+                    }).join("")}
+                  </tbody>
+                </table>
+              </div>
+              <div class="mobile-card-list">
+                ${data.gates.map(function(gate) {
+                  return `<article class="mobile-data-card ${gate.delta >= 5 ? "red" : gate.delta > 0 ? "yellow" : "green"}">
+                    <div class="mobile-card-head"><strong>${gate.name}</strong>${gate.delta >= 5 ? riskBadge("red") : gate.delta > 0 ? riskBadge("yellow") : riskBadge("green")}</div>
+                    <div class="mobile-card-grid"><div class="mobile-card-stat"><span>基线</span><strong>${gate.baseline}</strong></div><div class="mobile-card-stat"><span>预测</span><strong>${gate.forecast}</strong></div></div>
+                    <span class="${gate.delta > 0 ? "delta-late" : "delta-safe"}">${signedDays(gate.delta)}</span>
+                  </article>`;
+                }).join("")}
+              </div>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBom() {
+      const units = filteredUnits();
+      const parts = aggregateParts(units);
+      const entities = ui.bomMode === "aggregate" ? parts : units;
+      const categories = Array.from(new Set(currentUnits().map(function(unit) { return unit.category; })));
+      const actions = '<button class="button" type="button" data-action="bom-diff">查看版本差异</button>' +
+        '<button class="button primary" type="button" data-action="navigate" data-view="demo">运行演示场景</button>';
+      const inspector = ui.selected ? renderInspector() : "";
+      return `
+        ${pageHead("Occurrence truth / aggregated for reading", "BOM 控制塔",
+          "默认按物料聚合阅读，但供应分配、排期、权限和风险始终落在 Build × BOM occurrence × 供应路线的 PlanUnit。",
+          actions)}
+        <div class="toolbar" aria-label="BOM 筛选与视图">
+          <div class="segmented" role="group" aria-label="BOM 展示粒度">
+            <button class="segment" type="button" data-action="bom-mode" data-mode="aggregate" aria-pressed="${ui.bomMode === "aggregate"}">物料聚合</button>
+            <button class="segment" type="button" data-action="bom-mode" data-mode="occurrence" aria-pressed="${ui.bomMode === "occurrence"}">PlanUnit / occurrence</button>
+          </div>
+          <select class="filter-field" data-action="risk-filter" aria-label="风险等级">
+            <option value="all">全部风险</option>
+            ${Object.keys(RISK_LABELS).map(function(value) { return '<option value="' + value + '"' + (ui.riskFilter === value ? ' selected' : '') + '>' + RISK_LABELS[value] + '</option>'; }).join("")}
+          </select>
+          <select class="filter-field" data-action="category-filter" aria-label="物料类别">
+            <option value="all">全部类别</option>
+            ${categories.map(function(value) { return '<option value="' + esc(value) + '"' + (ui.categoryFilter === value ? ' selected' : '') + '>' + esc(value) + '</option>'; }).join("")}
+          </select>
+          <span class="toolbar-spacer"></span>
+          <span class="scope-caption">${parts.length} Parts · ${units.length} PlanUnits · ${esc(data.project.lastCalculated)}</span>
+        </div>
+        <div class="split-layout">
+          <section class="surface">
+            <div class="section-bar">
+              <h2 class="section-title"><span class="section-index">C1</span> ${ui.bomMode === "aggregate" ? "物料聚合" : "PlanUnit 明细"}</h2>
+              <span class="scope-caption">${esc(data.project.bomVersion)} · ${esc(ui.build)} · Unknown 不计绿</span>
+            </div>
+            ${entities.length ? renderBomData(entities) : '<div class="empty-state"><span class="empty-code">∅</span><strong>没有符合当前筛选的 PlanUnit</strong><p>清除风险或物料类别筛选后重试。</p></div>'}
+          </section>
+          ${inspector}
+        </div>
+      `;
+    }
+
+    function renderBomData(entities) {
+      const table = ui.bomMode === "aggregate" ? `
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead><tr><th>物料</th><th>类别</th><th>Occurrences</th><th>需求量</th><th>最早 Need-by</th><th>最差预测</th><th>风险</th><th>就绪</th><th>完整度</th><th>操作</th></tr></thead>
+            <tbody>
+              ${entities.map(function(part) {
+                return `<tr class="${ui.selected === part.partId ? "selected" : ""}">
+                  <td><span class="cell-title">${esc(part.partName)}</span><span class="cell-sub mono">${esc(part.partNo)}</span></td>
+                  <td>${esc(part.category)}</td><td>${part.occurrences.length}</td><td>${part.qty}</td>
+                  <td class="mono">${formatDate(part.needBy)}</td><td class="mono">${formatDate(part.forecast)}</td>
+                  <td>${riskBadge(part.risk)}</td><td>${statusBadge("readiness", part.readiness)}</td>
+                  <td>${statusBadge("completeness", part.completeness)}</td>
+                  <td><button class="button small" type="button" data-action="open-unit" data-unit="${part.partId}">展开</button></td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      ` : `
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead><tr><th>PlanUnit</th><th>BOM 路径</th><th>Qty</th><th>Need-by</th><th>预测可用日</th><th>差异</th><th>风险</th><th>执行</th><th>Owner</th><th>操作</th></tr></thead>
+            <tbody>
+              ${entities.map(function(unit) {
+                return `<tr class="${ui.selected === unit.id ? "selected" : ""}">
+                  <td><span class="cell-title">${esc(unit.partName)}</span><span class="cell-sub mono">${esc(unit.id)}</span></td>
+                  <td><span class="cell-title">${esc(unit.path)}</span><span class="cell-sub">${esc(unit.supplyRoute)}</span></td>
+                  <td>${unit.qty}</td><td class="mono">${formatDate(unit.needBy)}</td><td class="mono">${formatDate(unit.forecast)}</td>
+                  <td class="${unit.delta != null && unit.delta > 0 ? "delta-late" : "delta-safe"}">${signedDays(unit.delta)}</td>
+                  <td>${riskBadge(unit.risk)}</td><td>${statusBadge("execution", unit.execution)}</td><td>${esc(unit.owner)}</td>
+                  <td><button class="button small" type="button" data-action="open-unit" data-unit="${unit.id}">检查</button></td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+      const mobile = `
+        <div class="mobile-card-list">
+          ${entities.map(function(entity) {
+            const isPart = Boolean(entity.occurrences);
+            const id = isPart ? entity.partId : entity.id;
+            const occurrenceText = isPart ? entity.occurrences.length + " occurrences" : entity.path;
+            return `<article class="mobile-data-card ${entity.risk}">
+              <div class="mobile-card-head"><div><strong>${esc(entity.partName)}</strong><div class="cell-sub mono">${esc(entity.partNo)}</div></div>${riskBadge(entity.risk)}</div>
+              <div class="mobile-card-grid">
+                <div class="mobile-card-stat"><span>范围</span><strong>${esc(occurrenceText)}</strong></div>
+                <div class="mobile-card-stat"><span>需求量</span><strong>${entity.qty}</strong></div>
+                <div class="mobile-card-stat"><span>Need-by</span><strong>${formatDate(entity.needBy)}</strong></div>
+                <div class="mobile-card-stat"><span>预测可用</span><strong>${formatDate(entity.forecast)}</strong></div>
+              </div>
+              <button class="button small" type="button" data-action="open-unit" data-unit="${id}">查看详情</button>
+            </article>`;
+          }).join("")}
+        </div>
+      `;
+      return table + mobile;
+    }
+
+    function selectedContext() {
+      if (!ui.selected) return null;
+      const unit = findUnit(ui.selected);
+      if (unit) return { type: "unit", unit: unit, units: [unit], title: unit.partName, subtitle: unit.id };
+      const units = currentUnits().filter(function(item) { return item.partId === ui.selected; });
+      if (!units.length) return null;
+      const part = aggregateParts(units)[0];
+      return { type: "part", unit: units[0], units: units, part: part, title: part.partName, subtitle: part.occurrences.length + " occurrences · " + part.partNo };
+    }
+
+    function renderInspector() {
+      const context = selectedContext();
+      if (!context) return "";
+      const tabNames = [
+        { id: "overview", label: "概览" },
+        { id: "workflow", label: "专业流程" },
+        { id: "supply", label: "供应覆盖" },
+        { id: "quote", label: "报价 / LT" },
+        { id: "equipment", label: "设备依赖" },
+        { id: "risk", label: "风险行动" },
+        { id: "evidence", label: "证据" }
+      ];
+      return `
+        <aside class="inspector" aria-label="PlanUnit 检查器">
+          <div class="inspector-head">
+            <div class="inspector-kicker">${context.type === "part" ? "PART AGGREGATE · READ ONLY" : "PLANUNIT · ATOMIC GRAIN"}</div>
+            <div class="inspector-title">${esc(context.title)}</div>
+            <div class="inspector-path">${esc(context.subtitle)}</div>
+            <button class="inspector-close" type="button" data-action="close-inspector" aria-label="关闭检查器">×</button>
+          </div>
+          <div class="tabs" role="tablist" aria-label="检查器页签">
+            ${tabNames.map(function(tab) {
+              return `<button class="tab" type="button" role="tab" data-action="inspector-tab" data-tab="${tab.id}" aria-selected="${ui.inspectorTab === tab.id}">${tab.label}</button>`;
+            }).join("")}
+          </div>
+          <div class="inspector-body">${renderInspectorTab(context)}</div>
+        </aside>
+      `;
+    }
+
+    function renderAxes(unit) {
+      const readinessTone = unit.readiness === "ready" ? "green" : unit.readiness === "unknown" ? "unknown" : unit.readiness === "not_ready" ? "red" : "yellow";
+      const execTone = unit.execution === "done" ? "green" : unit.execution === "blocked" ? "red" : "yellow";
+      const compTone = unit.completeness === "complete" ? "green" : unit.completeness === "conflicted" ? "red" : "unknown";
+      return `<div class="axis-grid" aria-label="风险四轴">
+        <div class="axis ${unit.risk}"><span>RiskLevel</span><strong>${RISK_LABELS[unit.risk]}</strong></div>
+        <div class="axis ${readinessTone}"><span>Readiness</span><strong>${READINESS_LABELS[unit.readiness]}</strong></div>
+        <div class="axis ${execTone}"><span>Execution</span><strong>${EXEC_LABELS[unit.execution]}</strong></div>
+        <div class="axis ${compTone}"><span>Completeness</span><strong>${COMPLETENESS_LABELS[unit.completeness]}</strong></div>
+      </div>`;
+    }
+
+    function renderInspectorTab(context) {
+      const unit = context.unit;
+      if (ui.inspectorTab === "overview") {
+        return `
+          ${context.type === "part" ? '<div class="callout warning"><strong>这是聚合视图</strong>仅用于阅读。分配、审批与审计必须进入具体 PlanUnit。</div>' : ""}
+          ${renderAxes(context.type === "part" ? {
+            risk: context.part.risk, readiness: context.part.readiness, execution: context.part.execution, completeness: context.part.completeness
+          } : unit)}
+          <dl class="detail-grid">
+            <div class="detail-item"><dt>Build</dt><dd>${esc(unit.build)}</dd></div>
+            <div class="detail-item"><dt>物料类别</dt><dd>${esc(unit.category)}</dd></div>
+            <div class="detail-item"><dt>Need-by</dt><dd class="mono">${esc(context.type === "part" ? context.part.needBy : unit.needBy)}</dd></div>
+            <div class="detail-item"><dt>预测可用日</dt><dd class="mono">${formatDate(context.type === "part" ? context.part.forecast : unit.forecast)}</dd></div>
+            <div class="detail-item"><dt>需求数量</dt><dd>${context.type === "part" ? context.part.qty : unit.qty}</dd></div>
+            <div class="detail-item"><dt>Owner</dt><dd>${esc(unit.owner)}</dd></div>
+          </dl>
+          ${context.type === "part" ? `
+            <h3 style="margin-top:16px">Occurrence / PlanUnit</h3>
+            <ul class="signal-list surface">
+              ${context.units.map(function(item, index) {
+                return `<li class="signal-item"><span class="signal-index">0${index + 1}</span><div class="signal-copy"><strong>${esc(item.path)}</strong><span>${esc(item.id)} · Qty ${item.qty}</span></div><button class="button small" type="button" data-action="open-unit" data-unit="${item.id}">进入</button></li>`;
+              }).join("")}
+            </ul>` : '<div class="callout"><strong>影响路径</strong>' + esc(unit.impact) + ' ← ' + esc(unit.riskTitle) + '</div>'}
+        `;
+      }
+      if (ui.inspectorTab === "workflow") {
+        return `
+          <div class="callout"><strong>${esc(unit.category)}流程模板</strong>模板按物料类别实例化，允许返工、并行与不适用，不套用统一 DFM 链路。</div>
+          <ol class="workflow">
+            ${unit.workflow.map(function(step) {
+              return `<li class="workflow-step ${step.status}">
+                <div><span class="workflow-name">${esc(step.name)}</span><div class="workflow-meta">${esc(step.owner)} · ${esc(step.date)}</div></div>
+                ${statusBadge("execution", step.status === "current" ? "in_progress" : step.status)}
+              </li>`;
+            }).join("")}
+          </ol>
+          ${ui.role === "RD" && unit.category === "EE" && unit.execution !== "done" ? '<button class="button primary" type="button" data-action="complete-validation" data-unit="' + esc(unit.id) + '">完成验证并触发重算</button>' : ""}
+        `;
+      }
+      if (ui.inspectorTab === "supply") {
+        const pct = Math.min(100, Math.round(unit.coverage.allocated / unit.coverage.required * 100));
+        return `
+          <h3>需求—分配—供应来源</h3>
+          <div class="progress" aria-label="供应覆盖 ${pct}%"><span style="width:${pct}%"></span></div>
+          <p class="small-text"><strong>${unit.coverage.allocated} / ${unit.coverage.required}</strong> 已确认分配 · ${pct}%</p>
+          <dl class="detail-grid">
+            <div class="detail-item"><dt>需求行</dt><dd>${esc(unit.id)}</dd></div>
+            <div class="detail-item"><dt>供应来源</dt><dd>${esc(unit.coverage.source)}</dd></div>
+            <div class="detail-item"><dt>状态</dt><dd>${esc(unit.coverage.status)}</dd></div>
+            <div class="detail-item"><dt>剩余缺口</dt><dd>${Math.max(0, unit.coverage.required - unit.coverage.allocated)}</dd></div>
+          </dl>
+          <div class="callout warning"><strong>唯一分配</strong>同一供应数量不能同时覆盖多个 Build；释放后才可重新使用。</div>
+          <button class="button primary" type="button" data-action="add-allocation" data-unit="${unit.id}" ${ui.role !== "PROC" ? "disabled" : ""}>补齐供应分配</button>
+          ${ui.role !== "PROC" ? '<p class="small-text muted">只有采购可修改供应事实。</p>' : ""}
+        `;
+      }
+      if (ui.inspectorTab === "quote") {
+        const price = priceView(unit);
+        return `
+          <div class="callout ${price.exact ? "success" : "warning"}">
+            <strong>${esc(price.title)}</strong>
+            ${esc(price.detail)}
+          </div>
+          <dl class="detail-grid">
+            <div class="detail-item"><dt>报价状态</dt><dd>有效</dd></div>
+            <div class="detail-item"><dt>有效期</dt><dd class="mono">${esc(unit.commercial.validTo)}</dd></div>
+            <div class="detail-item"><dt>供应路线</dt><dd>${esc(unit.supplyRoute)}</dd></div>
+            <div class="detail-item"><dt>LT 来源</dt><dd>供应商承诺 v2</dd></div>
+          </dl>
+          ${!price.exact ? '<button class="button" type="button" data-action="attempt-price" data-unit="' + esc(unit.id) + '">尝试查看精确价格</button>' : '<button class="button primary" type="button" data-action="edit-quote" data-unit="' + esc(unit.id) + '">编辑报价版本</button>'}
+        `;
+      }
+      if (ui.inspectorTab === "equipment") {
+        if (!unit.equipment.length) return '<div class="empty-state"><span class="empty-code">✓</span><strong>没有必要设备依赖</strong><p>一期不展示资产、维修或折旧字段。</p></div>';
+        return `
+          <div class="callout"><strong>依赖检查点，不是设备资产模块</strong>只保存影响当前工序的必须就绪日、预测、结论和证据。</div>
+          ${unit.equipment.map(function(eq) {
+            const tone = eq.state === "ready" ? "green" : eq.state === "unknown" ? "unknown" : "yellow";
+            return `<article class="risk-card ${tone}">
+              <div class="risk-card-head"><div><div class="risk-object">${esc(eq.id)}</div><h3 class="risk-title">${esc(eq.name)}</h3></div><span class="badge ${tone}">${eq.state === "ready" ? "Ready" : eq.state === "unknown" ? "Unknown" : "Planned"}</span></div>
+              <div class="risk-value">必须 ${formatDate(eq.required)} · 预测 ${formatDate(eq.forecast)} · 证据 ${eq.evidence || "缺失"}</div>
+            </article>`;
+          }).join("")}
+        `;
+      }
+      if (ui.inspectorTab === "risk") {
+        return `
+          ${renderAxes(unit)}
+          <div class="callout ${unit.risk === "red" ? "danger" : unit.risk === "yellow" ? "warning" : ""}">
+            <strong>${esc(unit.riskTitle)}</strong>
+            当前 ${formatDate(unit.forecast)} / 目标 ${formatDate(unit.needBy)} · 规则 ${esc(unit.riskRule)}
+          </div>
+          ${unit.action ? `
+            <h3>行动 · ${esc(unit.action.id)}</h3>
+            <p><strong>${esc(unit.action.title)}</strong><br><span class="muted">${esc(unit.action.owner)} · ${EXEC_LABELS[unit.action.state] || unit.action.state}</span></p>
+            <button class="button primary" type="button" data-action="complete-action" data-unit="${unit.id}" ${unit.action.state === "done" ? "disabled" : ""}>完成行动</button>
+            <p class="small-text muted">完成行动后风险等待最新事实重算，不会立即关闭。</p>
+          ` : '<div class="callout success"><strong>无需开放行动</strong>最新计算满足关闭条件。</div>'}
+        `;
+      }
+      if (ui.inspectorTab === "evidence") {
+        const evidence = data.evidence.filter(function(item) {
+          return item.object === unit.partNo || unit.equipment.some(function(eq) { return eq.id === item.object; });
+        });
+        return evidence.length ? `
+          <div class="stack">
+            ${evidence.map(function(item) {
+              return `<article class="evidence-item surface"><span class="file-glyph">${esc(item.type)}</span><div><strong>${esc(item.name)}</strong><div class="cell-sub">${esc(item.id)} · ${esc(item.version)} · ${esc(item.time)}</div></div><span class="badge info">SYNTHETIC</span></article>`;
+            }).join("")}
+          </div>
+        ` : '<div class="empty-state"><span class="empty-code">∅</span><strong>尚无有效证据</strong><p>“见附件”不会被视为证据引用。</p></div>';
+      }
+      return "";
+    }
+
+    function renderRisks() {
+      const units = currentUnits().filter(function(unit) {
+        return ui.riskFilter === "all" || unit.risk === ui.riskFilter;
+      });
+      const actions = '<button class="button" type="button" data-action="reset-filters">清除筛选</button>' +
+        '<button class="button primary" type="button" data-action="navigate" data-view="demo">运行风险闭环场景</button>';
+      return `
+        ${pageHead("Risk ≠ readiness ≠ execution ≠ completeness", "Risk Room",
+          "风险、就绪、执行与数据完整度分别管理。行动完成只关闭 Action；风险必须由最新 CalculationRun 重新评估。",
+          actions)}
+        <div class="toolbar">
+          <div class="chip-row" role="group" aria-label="风险等级筛选">
+            <button class="chip" type="button" data-action="risk-chip" data-risk="all" aria-pressed="${ui.riskFilter === "all"}">全部 · ${currentUnits().length}</button>
+            ${Object.keys(RISK_LABELS).map(function(value) {
+              const count = currentUnits().filter(function(unit) { return unit.risk === value; }).length;
+              return `<button class="chip" type="button" data-action="risk-chip" data-risk="${value}" aria-pressed="${ui.riskFilter === value}">${RISK_LABELS[value]} · ${count}</button>`;
+            }).join("")}
+          </div>
+          <span class="toolbar-spacer"></span>
+          <span class="scope-caption">${esc(data.project.bomVersion)} · ${esc(ui.build)} · ${esc(data.project.lastCalculated)}</span>
+        </div>
+        ${units.length ? `
+          <section class="risk-grid" aria-label="风险列表">
+            ${units.map(function(unit) {
+              return `<article class="risk-card ${unit.risk}">
+                <div class="risk-card-head">
+                  <div><div class="risk-object">${esc(unit.id)} · ${esc(unit.path)}</div><h2 class="risk-title">${esc(unit.riskTitle)}</h2></div>
+                  ${riskBadge(unit.risk)}
+                </div>
+                ${renderAxes(unit)}
+                <div class="risk-value"><strong>当前 / 目标：</strong> ${formatDate(unit.forecast)} / ${formatDate(unit.needBy)} · <strong>规则：</strong> ${esc(unit.riskRule)}</div>
+                <div class="risk-foot">
+                  <div><strong>${esc(unit.owner)}</strong><div class="cell-sub">影响 ${esc(unit.impact)}</div></div>
+                  <button class="button small" type="button" data-action="open-risk" data-unit="${unit.id}">解释与行动</button>
+                </div>
+              </article>`;
+            }).join("")}
+          </section>
+        ` : '<div class="empty-state surface"><span class="empty-code">∅</span><strong>没有符合筛选的风险</strong><p>清除筛选或切换 Build。</p></div>'}
+      `;
+    }
+
+    function renderEvidence() {
+      const actions = '<button class="button" type="button" data-action="invalid-evidence">验证附件引用</button>' +
+        '<button class="button primary" type="button" data-action="upload-evidence"' + (ui.role === "PM" ? ' disabled title="专业证据由采购或研发维护"' : '') + '>上传证据</button>';
+      return `
+        ${pageHead("Evidence identity / immutable audit", "证据与审计",
+          "每份证据都必须有稳定 ID、版本、业务对象、哈希和权限；本演示中的文件均明确标记为 synthetic。",
+          actions)}
+        <div class="toolbar">
+          <div class="segmented" role="group" aria-label="证据与审计视图">
+            <button class="segment" type="button" data-action="evidence-mode" data-mode="evidence" aria-pressed="${ui.evidenceMode === "evidence"}">证据台账</button>
+            <button class="segment" type="button" data-action="evidence-mode" data-mode="audit" aria-pressed="${ui.evidenceMode === "audit"}">审计事件</button>
+          </div>
+          <span class="toolbar-spacer"></span>
+          <span class="scope-caption">Evidence ${data.evidence.length} · Audit ${data.audit.length}</span>
+        </div>
+        ${ui.evidenceMode === "evidence" ? renderEvidenceList() : renderAuditList()}
+      `;
+    }
+
+    function renderEvidenceList() {
+      return `
+        <div class="evidence-layout">
+          <section class="surface">
+            <div class="section-bar"><h2 class="section-title"><span class="section-index">E1</span> 证据台账</h2><span class="scope-caption">稳定引用 · 版本化 · 可撤销</span></div>
+            ${data.evidence.map(function(item) {
+              const tone = item.state === "active" ? "green" : item.state === "stale" ? "yellow" : "unknown";
+              return `<article class="evidence-item">
+                <span class="file-glyph">${esc(item.type)}</span>
+                <div><strong>${esc(item.name)}</strong><div class="cell-sub">${esc(item.id)} · ${esc(item.object)} · ${esc(item.owner)} · ${esc(item.time)}</div></div>
+                <div class="chip-row"><span class="badge ${tone}">${esc(item.state)}</span>${item.synthetic ? '<span class="badge info">SYNTHETIC</span>' : ""}</div>
+              </article>`;
+            }).join("")}
+          </section>
+          <aside class="surface">
+            <div class="section-bar"><h2 class="section-title"><span class="section-index">E2</span> 证据规则</h2></div>
+            <div style="padding:16px">
+              <div class="callout danger"><strong>“见附件”不是有效证据</strong>缺少 EvidenceId、文件版本或对象关系时，风险不能基于该引用关闭。</div>
+              <dl class="detail-grid">
+                <div class="detail-item"><dt>有效证据</dt><dd>${data.evidence.filter(function(x) { return x.state === "active"; }).length}</dd></div>
+                <div class="detail-item"><dt>过期/草稿</dt><dd>${data.evidence.filter(function(x) { return x.state !== "active"; }).length}</dd></div>
+                <div class="detail-item"><dt>Synthetic</dt><dd>${data.evidence.filter(function(x) { return x.synthetic; }).length}</dd></div>
+                <div class="detail-item"><dt>哈希策略</dt><dd>SHA-256</dd></div>
+              </dl>
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function renderAuditList() {
+      return `
+        <section class="surface">
+          <div class="section-bar"><h2 class="section-title"><span class="section-index">E3</span> 不可变审计轨迹</h2><span class="scope-caption">最近 ${data.audit.length} 条事件</span></div>
+          <ul class="audit-list" style="padding:18px 18px 0">
+            ${data.audit.map(function(item) {
+              return `<li class="audit-item"><span class="audit-time">${esc(item.time)} · ${esc(item.actor)}</span><div class="audit-copy"><strong>${esc(item.action)}</strong><br><span class="muted">${esc(item.object)}</span></div></li>`;
+            }).join("")}
+          </ul>
+        </section>
+      `;
+    }
+
+    const SCENARIO_META = {
+      plan: {
+        no: "01", actor: "项目经理", title: "调整 Build 并发布基线",
+        copy: "从预测创建草稿，完成采购/研发确认后发布；旧基线保持可追溯。",
+        steps: ["调整 DVT2 目标日期，生成新预测", "从预测创建 PLAN 1.5 草稿", "采购确认外部承诺影响", "研发确认技术与 BOM 影响", "项目经理发布新基线"]
+      },
+      supply: {
+        no: "02", actor: "采购", title: "补充 LT 与供应分配",
+        copy: "补齐供应事实、创建唯一分配并重算，验证风险和预测联动。",
+        steps: ["录入供应商承诺 LT v3", "刷新库存与在途快照", "补齐电池供应分配", "运行计算并更新风险"]
+      },
+      ee: {
+        no: "03", actor: "研发", title: "EE 选型与验证",
+        copy: "摄像头完成验证和选型；流程不出现结构 DFM 或 T0–Tf。",
+        steps: ["选择摄像头候选方案", "上传低照度验证证据", "批准选型与替代范围", "重算 Ready 与风险"]
+      },
+      dfm: {
+        no: "04", actor: "研发 + 采购", title: "结构 DFM 与中选",
+        copy: "候选 DFM、中选和最终 DFM 是独立门禁，完成后才允许启动工装。",
+        steps: ["完成候选 DFM 评价", "记录技术与商务中选", "批准最终 DFM", "解除工装启动阻塞并重算"]
+      },
+      action: {
+        no: "05", actor: "行动 Owner", title: "行动完成与风险关闭",
+        copy: "先完成 Action，再更新事实和重算；行动完成不会直接关闭风险。",
+        steps: ["上传行动结果证据", "将 Action 标记 Done", "系统显示等待重算", "最新计算决定风险是否关闭"]
+      },
+      price: {
+        no: "06", actor: "三角色", title: "价格越权验证",
+        copy: "项目和研发无法从界面、导出或附件获得精确价格，采购访问会留痕。",
+        steps: ["项目经理请求精确价格并被拒绝", "研发请求报价附件并被拒绝", "采购查看精确价格并记录审计"]
+      },
+      equipment: {
+        no: "07", actor: "项目 + 专业角色", title: "设备依赖与临时豁免",
+        copy: "设备作为工序检查点；未 Ready 时阻塞，豁免有审批和到期日。",
+        steps: ["识别气密测试台晚于必须就绪日", "阻塞电池检验工序", "提交并批准临时豁免", "记录到期日和替代验证方案"]
+      }
+    };
+
+    function activeScenarioId() {
+      return Object.keys(data.scenarios).find(function(id) { return data.scenarios[id].active; }) || null;
+    }
+
+    function renderDemo() {
+      const activeId = activeScenarioId();
+      const actions = '<button class="button" type="button" data-action="reset-demo">重置全部场景</button>';
+      return `
+        ${pageHead("Executable fixtures / visible assertions", "演示中心",
+          "每一步都执行真实 command、更新业务对象、触发同一计算逻辑并写入审计。激活新场景时使用独立 fixture。",
+          actions)}
+        <div class="callout">
+          <strong>当前环境：synthetic / 可重置</strong>
+          ${activeId ? "正在运行场景 " + SCENARIO_META[activeId].no + "。切换场景会先恢复初始 fixture。" : "选择一个场景开始；业务变化会同步反映在驾驶舱、BOM 和 Risk Room。"}
+        </div>
+        <section class="scenario-grid" aria-label="演示场景">
+          ${Object.keys(SCENARIO_META).map(function(id) {
+            const meta = SCENARIO_META[id];
+            const state = data.scenarios[id];
+            const current = state.done ? "全部断言通过" : state.active ? meta.steps[state.step] : "尚未激活";
+            const pct = Math.round(state.step / state.total * 100);
+            return `<article class="scenario-card ${state.active ? "active" : ""}">
+              <div class="risk-card-head"><span class="scenario-no">${meta.no}</span><span class="badge info">${esc(meta.actor)}</span></div>
+              <h2 class="scenario-title">${esc(meta.title)}</h2>
+              <p class="scenario-copy">${esc(meta.copy)}</p>
+              <div class="scenario-progress"><div class="progress" aria-label="场景进度 ${pct}%"><span style="width:${pct}%"></span></div><div class="cell-sub">${state.step} / ${state.total} steps</div></div>
+              <div class="scenario-step"><strong>${state.done ? "PASS" : state.active ? "NEXT" : "READY"}</strong><br>${esc(current)}</div>
+              <div class="scenario-actions">
+                ${state.active && !state.done ?
+                  '<button class="button primary" type="button" data-action="next-scenario" data-scenario="' + id + '">执行下一步</button><button class="button" type="button" data-action="reset-scenario" data-scenario="' + id + '">重置</button>' :
+                  state.done ? '<button class="button" type="button" data-action="reset-scenario" data-scenario="' + id + '">重新运行</button>' :
+                  '<button class="button primary" type="button" data-action="start-scenario" data-scenario="' + id + '">激活场景</button>'}
+              </div>
+            </article>`;
+          }).join("")}
+        </section>
+      `;
+    }
+
+    function openDialog(options, trigger) {
+      lastDialogTrigger = trigger || document.activeElement;
+      const appRoot = document.getElementById("appRoot");
+      appRoot.inert = true;
+      appRoot.setAttribute("aria-hidden", "true");
+      const root = document.getElementById("dialogRoot");
+      root.innerHTML = `
+        <div class="dialog-backdrop" data-action="dialog-backdrop">
+          <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="activeDialogTitle">
+            <div class="dialog-head">
+              <div><div class="inspector-kicker">${esc(options.kicker || "RINGFLOW / CONTROLLED ACTION")}</div><h2 id="activeDialogTitle" class="dialog-title">${esc(options.title)}</h2></div>
+              <button class="dialog-close" type="button" data-action="close-dialog" aria-label="关闭对话框">×</button>
+            </div>
+            <div class="dialog-body">${options.body}</div>
+            ${options.actions ? '<div class="dialog-actions">' + options.actions + '</div>' : ""}
+          </section>
+        </div>
+      `;
+      activeDialog = root.querySelector(".dialog");
+      const focusTarget = activeDialog.querySelector("[autofocus]:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]):not([data-action='close-dialog'])") ||
+        activeDialog.querySelector("button");
+      if (focusTarget) focusTarget.focus();
+    }
+
+    function closeDialog() {
+      if (!activeDialog) return;
+      document.getElementById("dialogRoot").innerHTML = "";
+      const appRoot = document.getElementById("appRoot");
+      appRoot.inert = false;
+      appRoot.removeAttribute("aria-hidden");
+      activeDialog = null;
+      if (lastDialogTrigger && document.contains(lastDialogTrigger)) lastDialogTrigger.focus();
+    }
+
+    function openPlanDraftDialog(trigger) {
+      if (!requireRole(["PM"], "创建计划草稿")) return;
+      openDialog({
+        kicker: "PROPOSED DRAFT / INPUTS ARE NOT BASELINE",
+        title: "从当前预测创建计划草稿",
+        body: `
+          <div class="callout warning"><strong>不会覆盖 ${esc(data.project.baselineVersion)}</strong>草稿将固定当前 CalculationRun、${esc(data.project.bomVersion)} 和 ${esc(data.project.calendar)}。</div>
+          <form id="planDraftForm">
+            <div class="form-grid">
+              <div class="field"><label for="draftBuild">Build</label><input id="draftBuild" class="input" value="${esc(ui.build)}" disabled></div>
+              <div class="field"><label for="draftDate">DVT2 目标日期</label><input id="draftDate" name="date" class="input" type="date" value="${esc(data.project.forecastDate)}" required></div>
+              <div class="field full"><label for="draftReason">变更原因</label><textarea id="draftReason" name="reason" class="input" required minlength="6" placeholder="说明日期、数量、BOM 或外部承诺为什么变化"></textarea><small>至少 6 个字符；将写入发布差异和审计。</small></div>
+              <div class="field full"><label>固定输入</label><div class="callout"><strong>CR-260805-2348</strong>${esc(data.project.bomVersion)} · ${esc(data.project.calendar)} · 供应快照 STOCK-SZ-0805</div></div>
+            </div>
+          </form>
+        `,
+        actions: '<button class="button" type="button" data-action="close-dialog">取消</button><button class="button primary" type="submit" form="planDraftForm">保存为计划草稿</button>'
+      }, trigger);
+    }
+
+    function openBomDiffDialog(trigger) {
+      openDialog({
+        kicker: "BOM VERSION DIFF / OCCURRENCE GRAIN",
+        title: "BOM 3.1 → BOM 3.2",
+        body: `
+          <div class="callout"><strong>差异按 occurrence 比较</strong>同料号在不同父节点的变化不会被静默合并。</div>
+          <table class="data-table">
+            <thead><tr><th>类型</th><th>对象</th><th>变化</th><th>影响</th></tr></thead>
+            <tbody>
+              <tr><td>新增 occurrence</td><td>BAT-4680-A</td><td>右腕模组 +1</td><td>新增 PU-BAT-R-DVT2</td></tr>
+              <tr><td>数量</td><td>CNC-FRAME-A / A 面</td><td>100 → 120</td><td>供应仍覆盖，工装风险不变</td></tr>
+              <tr><td>替代关系</td><td>CAM-MOD-8M</td><td>候选 S2 获批</td><td>验证门禁待完成</td></tr>
+            </tbody>
+          </table>
+        `,
+        actions: '<button class="button primary" type="button" data-action="close-dialog">完成</button>'
+      }, trigger);
+    }
+
+    function openEvidenceUploadDialog(trigger) {
+      if (!requireRole(["PROC", "RD"], "上传专业证据")) return;
+      openDialog({
+        kicker: "EVIDENCE / STABLE ID REQUIRED",
+        title: "上传 synthetic 证据",
+        body: `
+          <form id="evidenceForm">
+            <div class="form-grid">
+              <div class="field"><label for="evidenceObject">业务对象</label><select id="evidenceObject" name="object" class="input"><option>CAM-MOD-8M</option><option>BAT-4680-A</option><option>EQ-CHK-01</option></select></div>
+              <div class="field"><label for="evidenceVersion">版本</label><input id="evidenceVersion" name="version" class="input" value="v1" required></div>
+              <div class="field full"><label for="evidenceName">文件名</label><input id="evidenceName" name="name" class="input" value="演示验证证据.pdf" required></div>
+              <div class="field full"><small>演示不会读取本地文件；保存后生成 EvidenceId、版本和 synthetic 标记。</small></div>
+            </div>
+          </form>
+        `,
+        actions: '<button class="button" type="button" data-action="close-dialog">取消</button><button class="button primary" type="submit" form="evidenceForm">生成证据记录</button>'
+      }, trigger);
+    }
+
+    function publishPlan() {
+      if (!requireRole(["PM"], "发布计划基线")) return;
+      if (!(data.plan.confirmations.PROC && data.plan.confirmations.RD)) {
+        toast("发布被阻止", "采购和研发确认尚未全部完成", "error");
+        return;
+      }
+      const old = data.project.baselineVersion;
+      data.plan.versions.forEach(function(version) {
+        if (version.id === old) version.state = "SUPERSEDED";
+      });
+      data.plan.versions.unshift({ id: "PLAN 1.5", state: "PUBLISHED", date: "2026-08-05", author: "陈蔚", reason: data.plan.draft ? data.plan.draft.reason : "确认发布" });
+      data.project.baselineVersion = "PLAN 1.5";
+      data.project.baselineDate = data.project.forecastDate;
+      data.plan.state = "PUBLISHED";
+      addAudit("发布计划基线 PLAN 1.5，取代 " + old, "PLAN 1.5");
+      saveData();
+      renderApp();
+      toast("计划基线 PLAN 1.5 已发布", old + " 已转为历史版本，可继续追溯");
+    }
+
+    function completeValidation(unit) {
+      if (!requireRole(["RD"], "完成技术验证")) return;
+      unit.workflow.forEach(function(step) { step.status = "done"; });
+      unit.execution = "done";
+      unit.readiness = unit.coverage.status === "full" ? "ready" : "conditional";
+      unit.forecast = "2026-09-15";
+      unit.delta = -2;
+      unit.risk = "green";
+      if (unit.action) unit.action.state = "done";
+      unit.riskTitle = "技术验证与供应覆盖满足目标";
+      addAudit("完成 EE 验证并触发 CalculationRun", unit.id);
+      data.project.lastCalculated = "2026-08-05 23:56 CST";
+      saveData();
+      renderApp();
+      toast("验证已完成", "最新计算将该 PlanUnit 更新为 Ready / Green");
+    }
+
+    function addAllocation(unit) {
+      if (!requireRole(["PROC"], "修改供应分配")) return;
+      if (unit.coverage.allocated >= unit.coverage.required) {
+        toast("无需补充分配", "当前需求已经 FullyCovered", "warning");
+        return;
+      }
+      const added = unit.coverage.required - unit.coverage.allocated;
+      unit.coverage.allocated = unit.coverage.required;
+      unit.coverage.status = "full";
+      if (unit.completeness === "complete" && unit.risk === "red") unit.risk = "yellow";
+      addAudit("确认供应分配 +" + added, unit.id);
+      saveData();
+      renderApp();
+      toast("供应分配已确认", "新增 " + added + "；未重复占用其他 Build");
+    }
+
+    function completeAction(unit) {
+      const allowed = unit.action && unit.action.owner.indexOf("采购") >= 0 ? ["PROC"] : ["RD"];
+      if (!requireRole(allowed, "完成风险行动")) return;
+      if (!unit.action || unit.action.state === "done") return;
+      unit.action.state = "done";
+      unit.execution = "done";
+      addAudit("完成 Action；风险等待最新事实重算", unit.action.id);
+      saveData();
+      renderApp();
+      toast("行动已完成，风险尚未关闭", "请更新专业事实并等待 CalculationRun", "warning");
+    }
+
+    function activateScenario(id) {
+      resetData();
+      Object.keys(data.scenarios).forEach(function(key) { data.scenarios[key].active = false; });
+      data.scenarios[id].active = true;
+      data.scenarios[id].step = 0;
+      data.scenarios[id].done = false;
+      ui.role = id === "supply" ? "PROC" : ["ee", "dfm"].includes(id) ? "RD" : "PM";
+      saveData();
+      writeHash(false);
+      renderApp();
+      toast("场景 " + SCENARIO_META[id].no + " 已激活", "初始 fixture 已恢复，准备执行第一步");
+    }
+
+    function runScenarioStep(id) {
+      const scenario = data.scenarios[id];
+      if (!scenario || !scenario.active || scenario.done) return;
+      const step = scenario.step;
+      const unitBattery = findUnit("PU-BAT-L-DVT2");
+      const unitCamera = findUnit("PU-CAM-DVT2");
+      const unitCnc = findUnit("PU-CNC-A-DVT2");
+
+      if (id === "plan") {
+        if (step === 0) {
+          ui.role = "PM";
+          data.project.forecastDate = "2026-10-02";
+          const gate = data.gates.find(function(x) { return x.id === "DVT2"; });
+          gate.forecast = "2026-10-02"; gate.delta = 7;
+          data.plan.state = "FORECAST";
+          addAudit("调整 DVT2 日期并生成 Working Forecast", "CR-DEMO-PLAN-01", "陈蔚");
+        }
+        if (step === 1) {
+          data.plan.draft = { id: "PLAN 1.5", baseVersion: "PLAN 1.4", reason: "DVT2 供应与验证影响调整" };
+          data.plan.state = "DRAFT";
+          addAudit("从当前预测创建 Proposed Draft", "PLAN 1.5", "陈蔚");
+        }
+        if (step === 2) {
+          ui.role = "PROC";
+          data.plan.state = "PENDING";
+          data.plan.confirmations.PROC = true;
+          addAudit("确认采购承诺影响", "PLAN 1.5", "周宁");
+        }
+        if (step === 3) {
+          ui.role = "RD";
+          data.plan.confirmations.RD = true;
+          addAudit("确认技术与 BOM 影响", "PLAN 1.5", "李想");
+        }
+        if (step === 4) {
+          ui.role = "PM";
+          const old = data.project.baselineVersion;
+          data.plan.versions.forEach(function(v) { if (v.id === old) v.state = "SUPERSEDED"; });
+          data.plan.versions.unshift({ id: "PLAN 1.5", state: "PUBLISHED", date: "2026-08-05", author: "陈蔚", reason: "DVT2 供应与验证影响调整" });
+          data.project.baselineVersion = "PLAN 1.5";
+          data.project.baselineDate = data.project.forecastDate;
+          data.plan.state = "PUBLISHED";
+          addAudit("发布计划基线，保留旧版本", "PLAN 1.5", "陈蔚");
+        }
+      }
+
+      if (id === "supply") {
+        ui.role = "PROC";
+        if (step === 0) {
+          unitBattery.committedLT = { days: 18, version: "v3", source: "SupplierCommitment" };
+          addAudit("录入供应商承诺 LT v3", unitBattery.id, "周宁");
+        }
+        if (step === 1) {
+          unitBattery.coverage.source = "STOCK+PO-SZ-0805-R2";
+          addAudit("确认库存与在途快照 R2", unitBattery.id, "周宁");
+        }
+        if (step === 2) {
+          unitBattery.coverage.allocated = unitBattery.coverage.required;
+          unitBattery.coverage.status = "full";
+          addAudit("创建唯一 SupplyAllocation", unitBattery.id, "周宁");
+        }
+        if (step === 3) {
+          unitBattery.forecast = "2026-09-19";
+          unitBattery.delta = 1;
+          unitBattery.risk = "yellow";
+          unitBattery.readiness = "conditional";
+          unitBattery.riskTitle = "供应已覆盖，设备依赖仍需跟踪";
+          data.project.lastCalculated = "2026-08-06 00:04 CST";
+          addAudit("完成供应重算，风险 Red → Yellow", unitBattery.id, "系统");
+        }
+      }
+
+      if (id === "ee") {
+        ui.role = "RD";
+        if (step === 0) {
+          unitCamera.selectedCandidate = "CAM-S2";
+          addAudit("选择摄像头候选方案 CAM-S2", unitCamera.id, "李想");
+        }
+        if (step === 1) {
+          data.evidence.unshift({ id: "EV-009", name: "低照度验证结论_v1.pdf", type: "PDF", version: "v1", object: "CAM-MOD-8M", owner: "李想", time: "2026-08-06 00:06", state: "active", synthetic: true });
+          addAudit("上传低照度验证证据 EV-009", unitCamera.id, "李想");
+        }
+        if (step === 2) {
+          unitCamera.workflow.slice(0,5).forEach(function(x) { x.status = "done"; });
+          addAudit("批准选型与替代范围", unitCamera.id, "李想");
+        }
+        if (step === 3) {
+          unitCamera.workflow.forEach(function(x) { x.status = "done"; });
+          unitCamera.forecast = "2026-09-15"; unitCamera.delta = -2; unitCamera.risk = "green";
+          unitCamera.readiness = "ready"; unitCamera.execution = "done"; unitCamera.action.state = "done";
+          unitCamera.riskTitle = "验证与供应覆盖满足目标";
+          addAudit("重算 Ready 与 RiskLevel", unitCamera.id, "系统");
+        }
+      }
+
+      if (id === "dfm") {
+        ui.role = step === 1 ? "PROC" : "RD";
+        if (step === 0) {
+          unitCnc.workflow.slice(0,3).forEach(function(x) { x.status = "done"; });
+          addAudit("完成候选 DFM 评价", unitCnc.id, "李想");
+        }
+        if (step === 1) {
+          unitCnc.workflow[3].status = "done";
+          addAudit("记录技术与商务中选", unitCnc.id, "周宁");
+        }
+        if (step === 2) {
+          unitCnc.workflow[4].status = "done";
+          addAudit("批准最终 DFM", unitCnc.id, "李想");
+        }
+        if (step === 3) {
+          unitCnc.workflow[5].status = "current";
+          unitCnc.execution = "in_progress"; unitCnc.readiness = "conditional";
+          unitCnc.forecast = "2026-09-15"; unitCnc.delta = -1; unitCnc.risk = "green";
+          unitCnc.riskTitle = "最终 DFM 已冻结，工装按期启动";
+          addAudit("解除工装阻塞并完成重算", unitCnc.id, "系统");
+        }
+      }
+
+      if (id === "action") {
+        ui.role = "PROC";
+        if (step === 0) {
+          data.evidence.unshift({ id: "EV-010", name: "电芯锁定与运输补救结果.pdf", type: "PDF", version: "v1", object: "BAT-4680-A", owner: "周宁", time: "2026-08-06 00:10", state: "active", synthetic: true });
+          addAudit("上传行动结果证据 EV-010", unitBattery.action.id, "周宁");
+        }
+        if (step === 1) {
+          unitBattery.action.state = "done";
+          unitBattery.execution = "done";
+          addAudit("Action Done；Risk 保持 Red", unitBattery.action.id, "周宁");
+        }
+        if (step === 2) {
+          addAudit("风险进入 WaitingForRecalculation", unitBattery.id, "系统");
+          unitBattery.waitingRecalc = true;
+        }
+        if (step === 3) {
+          unitBattery.coverage.allocated = unitBattery.coverage.required; unitBattery.coverage.status = "full";
+          unitBattery.equipment[0].state = "ready"; unitBattery.equipment[0].forecast = "2026-09-11";
+          unitBattery.forecast = "2026-09-16"; unitBattery.delta = -2; unitBattery.risk = "green"; unitBattery.readiness = "ready";
+          unitBattery.riskTitle = "最新事实满足关闭条件"; unitBattery.waitingRecalc = false;
+          addAudit("CalculationRun 通过，风险关闭", unitBattery.id, "系统");
+        }
+      }
+
+      if (id === "price") {
+        if (step === 0) {
+          ui.role = "PM";
+          addAudit("拒绝项目经理精确价格请求", unitBattery.id, "系统");
+        }
+        if (step === 1) {
+          ui.role = "RD";
+          addAudit("拒绝研发下载报价附件", unitBattery.id, "系统");
+        }
+        if (step === 2) {
+          ui.role = "PROC";
+          addAudit("采购查看 synthetic 精确价格并留痕", unitBattery.id, "周宁");
+        }
+      }
+
+      if (id === "equipment") {
+        ui.role = step < 2 ? "RD" : "PM";
+        const eq = unitBattery.equipment[0];
+        if (step === 0) addAudit("识别设备预测晚于必须就绪日", eq.id, "系统");
+        if (step === 1) {
+          unitBattery.workflow[5].status = "blocked";
+          unitBattery.execution = "blocked";
+          addAudit("阻塞电池检验工序", unitBattery.id, "系统");
+        }
+        if (step === 2) {
+          eq.state = "waived"; eq.waiver = { expires: "2026-09-18", approver: "陈蔚", mitigation: "外部实验室气密验证" };
+          addAudit("批准设备检查点临时豁免", eq.id, "陈蔚");
+        }
+        if (step === 3) {
+          unitBattery.readiness = "conditional"; unitBattery.risk = "yellow";
+          unitBattery.workflow[5].status = "current";
+          addAudit("记录豁免到期日与替代验证", eq.id, "系统");
+        }
+      }
+
+      scenario.step += 1;
+      if (scenario.step >= scenario.total) {
+        scenario.done = true;
+        scenario.active = false;
+      }
+      saveData();
+      writeHash(false);
+      renderApp();
+      toast("已执行 · " + SCENARIO_META[id].steps[step], scenario.done ? "场景断言全部通过" : "业务对象、计算和审计已同步更新");
+    }
+
+    document.addEventListener("click", function(event) {
+      const target = event.target.closest("[data-action]");
+      if (!target) return;
+      const action = target.dataset.action;
+
+      if (action === "navigate") navigate(target.dataset.view);
+      if (action === "menu") {
+        const open = document.body.classList.toggle("menu-open");
+        target.setAttribute("aria-expanded", String(open));
+      }
+      if (action === "role") {
+        ui.role = target.dataset.role;
+        addAudit("切换演示角色视图", ROLES[ui.role].full, "Demo Simulator");
+        saveData(); writeHash(false); renderApp();
+        toast("已切换为" + ROLES[ui.role].full + "视图", "仅模拟界面返回，不代表生产授权");
+      }
+      if (action === "kpi") {
+        if (["red", "yellow", "unknown"].includes(target.dataset.risk)) {
+          ui.riskFilter = target.dataset.risk;
+          navigate("risks");
+        } else navigate("bom");
+      }
+      if (action === "gate") {
+        ui.build = target.dataset.gate === "DVT2" ? "DVT2" : ui.build;
+        navigate("bom");
+      }
+      if (action === "bom-mode") {
+        ui.bomMode = target.dataset.mode; ui.selected = null; writeHash(false); renderApp();
+      }
+      if (action === "open-unit") {
+        const pushHistory = ui.view !== "bom";
+        ui.view = "bom"; ui.selected = target.dataset.unit; ui.inspectorTab = "overview"; writeHash(pushHistory); renderApp();
+      }
+      if (action === "open-risk") {
+        ui.view = "bom"; ui.selected = target.dataset.unit; ui.inspectorTab = "risk"; writeHash(true); renderApp();
+      }
+      if (action === "close-inspector") {
+        ui.selected = null; writeHash(false); renderApp();
+      }
+      if (action === "inspector-tab") {
+        ui.inspectorTab = target.dataset.tab; writeHash(false); renderApp();
+      }
+      if (action === "risk-chip") {
+        ui.riskFilter = target.dataset.risk; writeHash(false); renderApp();
+      }
+      if (action === "reset-filters") {
+        ui.riskFilter = "all"; ui.categoryFilter = "all"; writeHash(false); renderApp();
+      }
+      if (action === "evidence-mode") {
+        ui.evidenceMode = target.dataset.mode; writeHash(false); renderApp();
+      }
+      if (action === "open-plan-draft") openPlanDraftDialog(target);
+      if (action === "bom-diff") openBomDiffDialog(target);
+      if (action === "upload-evidence") openEvidenceUploadDialog(target);
+      if (action === "invalid-evidence") {
+        openDialog({
+          title: "附件引用检查",
+          body: '<div class="callout danger"><strong>发现 1 条无效引用</strong>“技术规格书：见附件”缺少 EvidenceId、文件版本与存储地址，不能作为风险关闭证据。</div>',
+          actions: '<button class="button primary" type="button" data-action="close-dialog">知道了</button>'
+        }, target);
+      }
+      if (action === "close-dialog") closeDialog();
+      if (action === "dialog-backdrop" && event.target === target) closeDialog();
+      if (action === "submit-confirmation") {
+        if (!requireRole(["PM"], "提交计划确认")) return;
+        data.plan.state = "PENDING"; addAudit("提交计划草稿确认", "PLAN 1.5"); saveData(); renderApp();
+        toast("草稿已提交确认", "采购和研发需分别确认受影响专业事实");
+      }
+      if (action === "confirm-plan") {
+        if (!requireRole(["PROC", "RD"], "确认计划专业影响")) return;
+        data.plan.confirmations[ui.role] = true; addAudit("确认计划专业影响", "PLAN 1.5"); saveData(); renderApp();
+        toast(ROLES[ui.role].full + "已确认", "确认记录已绑定 PLAN 1.5 草稿");
+      }
+      if (action === "publish-plan") publishPlan();
+      if (action === "withdraw-draft") {
+        if (!requireRole(["PM"], "撤回计划草稿")) return;
+        data.plan.state = "FORECAST"; data.plan.draft = null; data.plan.confirmations = { PROC: false, RD: false };
+        addAudit("撤回或放弃计划草稿", "PLAN 1.5"); saveData(); renderApp(); toast("草稿已撤回", "已发布基线保持不变");
+      }
+      if (action === "add-allocation") addAllocation(findUnit(target.dataset.unit));
+      if (action === "complete-validation") completeValidation(findUnit(target.dataset.unit));
+      if (action === "complete-action") completeAction(findUnit(target.dataset.unit));
+      if (action === "attempt-price") {
+        const unit = findUnit(target.dataset.unit);
+        if (ui.role !== "PROC") {
+          addAudit("拒绝精确价格访问", unit.id, "系统"); saveData();
+          toast("服务端拒绝精确价格请求", roleName() + "只获得脱敏视图", "error");
+        }
+      }
+      if (action === "edit-quote") {
+        if (!requireRole(["PROC"], "编辑报价")) return;
+        toast("报价编辑已进入受控草稿", "演示不直接覆盖 Valid QuoteVersion");
+      }
+      if (action === "start-scenario" || action === "reset-scenario") activateScenario(target.dataset.scenario);
+      if (action === "next-scenario") runScenarioStep(target.dataset.scenario);
+      if (action === "reset-demo") {
+        resetData(); ui.role = "PM"; writeHash(false); renderApp(); toast("演示 fixture 已重置", "所有场景和业务对象恢复初始状态");
+      }
+    });
+
+    document.addEventListener("change", function(event) {
+      const action = event.target.dataset.action;
+      if (action === "build") {
+        ui.build = event.target.value; data.project.build = ui.build; ui.selected = null;
+        writeHash(false); renderApp(); toast("已切换 Build", ui.build + " · 当前页面口径已更新");
+      }
+      if (action === "risk-filter") {
+        ui.riskFilter = event.target.value; ui.selected = null; writeHash(false); renderApp();
+      }
+      if (action === "category-filter") {
+        ui.categoryFilter = event.target.value; ui.selected = null; writeHash(false); renderApp();
+      }
+    });
+
+    document.addEventListener("submit", function(event) {
+      if (event.target.id === "planDraftForm") {
+        event.preventDefault();
+        const form = new FormData(event.target);
+        const date = String(form.get("date") || "");
+        const reason = String(form.get("reason") || "").trim();
+        if (!date || reason.length < 6) {
+          toast("请补齐草稿信息", "日期必填，变更原因至少 6 个字符", "error");
+          return;
+        }
+        data.project.forecastDate = date;
+        const gate = data.gates.find(function(x) { return x.id === "DVT2"; });
+        gate.forecast = date;
+        gate.delta = Math.max(0, Math.round((new Date(date + "T12:00:00+08:00") - new Date(gate.baseline + "T12:00:00+08:00")) / 86400000));
+        data.plan.draft = { id: "PLAN 1.5", baseVersion: data.project.baselineVersion, reason: reason, calculationRun: "CR-260805-2348" };
+        data.plan.state = "DRAFT";
+        data.plan.confirmations = { PROC: false, RD: false };
+        addAudit("从当前预测创建计划草稿", "PLAN 1.5");
+        saveData();
+        closeDialog();
+        renderApp();
+        toast("已保存为计划草稿", "已发布基线 " + data.project.baselineVersion + " 未被覆盖");
+      }
+      if (event.target.id === "evidenceForm") {
+        event.preventDefault();
+        const form = new FormData(event.target);
+        const id = "EV-" + String(data.evidence.length + 11).padStart(3, "0");
+        data.evidence.unshift({
+          id: id, name: String(form.get("name")), type: "PDF", version: String(form.get("version")),
+          object: String(form.get("object")), owner: ROLES[ui.role].user, time: "2026-08-06 00:18", state: "active", synthetic: true
+        });
+        addAudit("上传 synthetic 证据 " + id, String(form.get("object")));
+        saveData(); closeDialog(); renderApp(); toast("证据记录已生成", id + " · synthetic · SHA-256 已模拟");
+      }
+    });
+
+    document.addEventListener("keydown", function(event) {
+      if (!activeDialog) {
+        if (event.key === "Escape" && document.body.classList.contains("menu-open")) document.body.classList.remove("menu-open");
+        return;
+      }
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeDialog();
+        return;
+      }
+      if (event.key === "Tab") {
+        const focusable = Array.from(activeDialog.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'))
+          .filter(function(node) { return node.offsetParent !== null; });
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault(); last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault(); first.focus();
+        }
+      }
+    });
+
+    window.addEventListener("hashchange", function() {
+      ui = Object.assign({}, ui, readHash());
+      renderApp();
+    });
+
+    if (!data.project.builds.includes(ui.build)) ui.build = "DVT2";
+    writeHash(false);
+    renderApp();
+  </script>
+</body>
+</html>

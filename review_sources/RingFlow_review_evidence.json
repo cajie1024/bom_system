@@ -1,0 +1,453 @@
+{
+  "generated_at": "2026-08-05T23:20:00+08:00",
+  "decision": "在进入开发或继续扩展原型前，先收敛 RingFlow 的产品边界、计划粒度、版本状态机、专业流程模板、权限策略与设备模块范围。",
+  "source_inventory": [
+    {
+      "id": "prd",
+      "file": "PRD_RingFlow_Project_Risk_v1.0.md",
+      "role": "业务目标、范围、对象、流程、权限与验收标准"
+    },
+    {
+      "id": "interaction_spec",
+      "file": "RingFlow_Interaction_Spec_v1.2.md",
+      "role": "信息架构、交互语法、倒排与产能口径、设备风险室"
+    },
+    {
+      "id": "demo",
+      "file": "RingFlow_Project_Risk_Demo_v6.html",
+      "role": "当前可交互实现、演示数据与响应式表现"
+    },
+    {
+      "id": "quote_workbook",
+      "file": "标准设备报价.xlsx",
+      "role": "4 条设备报价原始样例"
+    }
+  ],
+  "issue_summary": [
+    {
+      "priority": "P0 阻塞定稿",
+      "priority_order": 1,
+      "issue_count": 6,
+      "share": 0.353,
+      "meaning": "不先解决会导致数据模型、权限或范围返工"
+    },
+    {
+      "priority": "P1 开发前修",
+      "priority_order": 2,
+      "issue_count": 8,
+      "share": 0.471,
+      "meaning": "会导致计算错误、风险误判或 Demo 无法验收"
+    },
+    {
+      "priority": "P2 迭代修",
+      "priority_order": 3,
+      "issue_count": 3,
+      "share": 0.176,
+      "meaning": "影响一致性、可访问性与维护成本"
+    }
+  ],
+  "issues": [
+    {
+      "id": "P0-01",
+      "priority": "P0",
+      "priority_order": 1,
+      "area": "产品边界与权威数据源",
+      "finding": "RingFlow 同时承担项目计划、BOM、供应商、报价、库存、订单、设备和产能，但 PRD 又排除正式 PLM/ERP/MES 集成，未定义各对象的权威来源与写入边界。",
+      "impact": "容易形成第二套主数据和事实冲突，审计记录无法回答哪个系统的版本有效。",
+      "recommendation": "把 RingFlow 定位为计划与风险编排层；为每类对象定义 System of Record、外部 ID、快照版本、同步方式和可写字段。",
+      "evidence": "PRD 2.2、2.3、11；Interaction Spec 3、9"
+    },
+    {
+      "id": "P0-02",
+      "priority": "P0",
+      "priority_order": 2,
+      "area": "计划单元粒度",
+      "finding": "PRD 要求按目标 Build × BOM 使用位置详排，交互规格和 Demo 却把主表定义为一行一颗物料。",
+      "impact": "同一料号在不同模块、父节点或替代方案下会被静默合并，数量、Need-by 和风险可能错配。",
+      "recommendation": "定义 PlanUnit = 项目 + BOM 版本 + Build + BOM occurrence + 供应/替代方案；物料行只能是聚合视图并可展开。",
+      "evidence": "PRD 4.3、4.6、8.1；Interaction Spec 7.2"
+    },
+    {
+      "id": "P0-03",
+      "priority": "P0",
+      "priority_order": 3,
+      "area": "专业流程模板",
+      "finding": "PRD 区分 EE、结构料和复杂物料流程，Demo 的统一链路为所有物料提供 DFM、规格、选商、工装、备料、生产、检验和入库；电池也出现 DFM。",
+      "impact": "专业门禁失真，验收标准 AC-04、AC-06、AC-08 无法同时满足。",
+      "recommendation": "按物料类别实例化工作流模板；候选供应商、验证、DFM 打合与最终 DFM 允许分支、并行、返工和不适用。",
+      "evidence": "PRD 9、10、AC-04；Demo 227-235、262-269、282"
+    },
+    {
+      "id": "P0-04",
+      "priority": "P0",
+      "priority_order": 4,
+      "area": "计划版本状态机",
+      "finding": "PRD 规定草稿与生效基线隔离，Demo 的“发布计划草稿”直接修改风险对象；LT、项目节点和产能输入也在 change 事件中立即写入状态。",
+      "impact": "用户无法区分预演、提案、确认中、已发布和事实更新，可能把试算当成正式承诺。",
+      "recommendation": "建立 Working Forecast → Proposed Draft → Confirmation Pending → Published Baseline → Superseded 状态机；编辑先进入草稿，发布必须带差异、原因、确认人与输入版本。",
+      "evidence": "PRD 6.2、12.4；Interaction Spec 6.3；Demo 168-170、277、283、286"
+    },
+    {
+      "id": "P0-05",
+      "priority": "P0",
+      "priority_order": 5,
+      "area": "权限与敏感价格",
+      "finding": "设备页能按角色隐藏价格，但 BOM 计划检查器对项目经理和研发仍显示初始价、最终价和候选供应商价格；设备验收输入只禁用项目经理文本框，进度和提交按钮仍可操作，研发也可编辑采购/设备事实。",
+      "impact": "违反 PRD 价格分级与专业事实边界，若照此实现会构成敏感信息泄露和越权修改。",
+      "recommendation": "使用服务端 ABAC/ReBAC；按项目、对象、字段、动作、附件和导出统一授权，默认拒绝，并建立三角色正反向权限测试。",
+      "evidence": "PRD 15、AC-16；Interaction Spec 9；Demo 浏览器角色走查与源码 200、282"
+    },
+    {
+      "id": "P0-06",
+      "priority": "P0",
+      "priority_order": 6,
+      "area": "设备范围与角色",
+      "finding": "PRD 首期明确不含独立生产设备安装、调试和产能管理，交互规格却新增完整设备风险室、验收和产能；Demo 又出现质量、设备、供应商等三角色之外的 Owner。",
+      "impact": "范围、权限、流程责任和验收边界均不稳定。",
+      "recommendation": "二选一：首期只保存设备依赖里程碑与外部证据；或正式新增设备模块、设备/质量角色、验收门禁和独立验收标准。",
+      "evidence": "PRD 2.3、3、10.5；Interaction Spec 3.1、7.4、9；Demo 290"
+    },
+    {
+      "id": "P1-01",
+      "priority": "P1",
+      "priority_order": 7,
+      "area": "风险语义",
+      "finding": "风险等级、任务状态、Ready 状态和数据完整度被折叠为高风险/跟进中/已就绪；未完成任务默认等于中风险。",
+      "impact": "有充足余量的正常任务会被染黄，输入缺失又缺少独立“无法计算”状态，管理层看不到真正风险。",
+      "recommendation": "拆成四轴：RiskLevel、ReadinessState、ExecutionStatus、DataCompleteness；定义优先级和聚合规则。",
+      "evidence": "PRD 8.3、12.2、13.2；Demo 273-275"
+    },
+    {
+      "id": "P1-02",
+      "priority": "P1",
+      "priority_order": 8,
+      "area": "指标口径",
+      "finding": "驾驶舱显示 18 个关键物料、4 个高风险，优先列表写 3 项；BOM 计划页只显示 8 个关键物料和 6 个高风险，页面未解释项目/Build/筛选人口差异。",
+      "impact": "同一会议中不同页面数字无法对账，用户会怀疑计算可信度。",
+      "recommendation": "每个指标显示项目、BOM 版本、Build、筛选、分母和更新时间；点击指标进入同口径明细。",
+      "evidence": "Demo dashboard 与 BOM 浏览器走查"
+    },
+    {
+      "id": "P1-03",
+      "priority": "P1",
+      "priority_order": 9,
+      "area": "产能与共享资源",
+      "finding": "当前产能按单颗物料独立计算，并用生产 LT 作为可用生产天数；共享设备、跨物料排产、换线、停机与已分配时段未进入模型。",
+      "impact": "每颗物料单独都满足时，组合后仍可能资源超售；生产 LT 与产能还可能形成循环定义。",
+      "recommendation": "把生产 LT 改为可用生产窗口；建立 ResourceCalendar 与 CapacityReservation，至少校验同一资源在重叠时段的总负荷。",
+      "evidence": "Interaction Spec 7.4；Demo 285-286"
+    },
+    {
+      "id": "P1-04",
+      "priority": "P1",
+      "priority_order": 10,
+      "area": "供应覆盖与分配",
+      "finding": "PRD 明确库存、在途和订单不能重复计入，但没有给出统一的 SupplyAllocation 台账、锁定状态、质量状态和 Build 分配优先级。",
+      "impact": "齐套率和预测可用日容易因重复覆盖、过期快照或跨 Build 抢占而失真。",
+      "recommendation": "按 PlanUnit 建立需求行与供应行分配账；所有覆盖都必须有来源、数量、有效期、质量状态和唯一分配关系。",
+      "evidence": "PRD 11.5、11.6、AC-11"
+    },
+    {
+      "id": "P1-05",
+      "priority": "P1",
+      "priority_order": 11,
+      "area": "日历与日期计算",
+      "finding": "PRD 要求项目日历、节假日、补班、地点和时区生效，Demo 只跳过周六周日，并以本地 Date 计算和 MM-DD 展示。",
+      "impact": "中国补班、跨地区供应商和边界日期会产生系统性排期偏差。",
+      "recommendation": "使用版本化 BusinessCalendar；日期计算按项目时区、地点与交接规则执行，显示完整年份和日期类型。",
+      "evidence": "PRD 6.1、12.2；Demo 239、253、273"
+    },
+    {
+      "id": "P1-06",
+      "priority": "P1",
+      "priority_order": 12,
+      "area": "报价数据质量",
+      "finding": "报价表只有 4 条设备和 8 列；缺少币种、税率、报价日期、有效期、报价版本、供应商 ID、制造商/经销商拆分、附件定位和状态。部分代购金额为公式，部分为硬编码。",
+      "impact": "不能安全驱动预算判断、选商、权限、过期提醒或审计。",
+      "recommendation": "把原表仅作为演示种子；先补 QuoteHeader、QuoteLine、Supplier、Manufacturer、Attachment 与 QuoteVersion 字段，再入库。",
+      "evidence": "标准设备报价.xlsx Sheet1 A1:H6"
+    },
+    {
+      "id": "P1-07",
+      "priority": "P1",
+      "priority_order": 13,
+      "area": "证据真实性",
+      "finding": "原表的“见附件”没有附件地址，Demo 下载文件由 data URI 临时生成，无法证明与业务事实一一对应。",
+      "impact": "风险关闭、审批和审计缺少可验证证据链。",
+      "recommendation": "证据对象必须包含存储 ID、业务对象、版本、哈希、上传人、时间、权限和失效状态；演示附件明确标记为 synthetic。",
+      "evidence": "报价表 H 列；Demo 210-211、290"
+    },
+    {
+      "id": "P1-08",
+      "priority": "P1",
+      "priority_order": 14,
+      "area": "演示场景联动",
+      "finding": "演示中心的“执行下一步”只推进 demoStep 和 done，不更新 LT、库存、验证、DFM、证据或风险对象。",
+      "impact": "AC-18 所要求的业务状态变化和风险重算无法被真实验证。",
+      "recommendation": "每个场景使用独立 fixture 和可回滚 command；每步断言事实输入、计算运行、风险前后值和审计记录。",
+      "evidence": "PRD AC-18；Demo 206-207"
+    },
+    {
+      "id": "P2-01",
+      "priority": "P2",
+      "priority_order": 15,
+      "area": "可访问性与状态保持",
+      "finding": "计划抽屉打开后焦点仍在背景，Tab 可操作遮罩后的 KPI；Escape 关闭后 aria-hidden 仍为 false。页面/角色/筛选不进入 URL，移动端存在 1110px 横向表格和小于 44px 的控件。",
+      "impact": "键盘与触屏使用困难，状态不可分享、刷新后丢失。",
+      "recommendation": "实现 dialog focus trap、inert、焦点恢复和 aria 同步；用 URL/hash 持久化视图状态；移动端改为摘要卡 + 详情抽屉。",
+      "evidence": "Demo 浏览器走查；源码 86-88、169、294"
+    },
+    {
+      "id": "P2-02",
+      "priority": "P2",
+      "priority_order": 16,
+      "area": "术语与动作命名",
+      "finding": "BOM 控制塔/BOM 计划控制塔、Risk Room/风险作战室/设备风险室、Build/试产、Need-by/需求日期并存；“发布计划草稿”同时表达发布和草稿。",
+      "impact": "用户难以形成稳定心智模型，验收用例无法引用唯一术语。",
+      "recommendation": "建立受控术语表和动作词典；按钮用“保存试算”“提交确认”“发布基线”等单一语义。",
+      "evidence": "PRD 4、6、14；Interaction Spec 3、6、7；Demo 多页面"
+    },
+    {
+      "id": "P2-03",
+      "priority": "P2",
+      "priority_order": 17,
+      "area": "Demo 可维护性",
+      "finding": "单一 HTML 中保留 V1-V5 多套样式与 render 函数，最终通过后定义覆盖和嵌套调用选择版本。",
+      "impact": "修一处可能只改变旧版本函数，交互和文案继续漂移，后续开发难以对齐 PRD。",
+      "recommendation": "将当前生效版本抽成组件和单一状态模型；删除未使用版本代码，并为五条场景建立自动化验收。",
+      "evidence": "Demo 27-55、121-290"
+    }
+  ],
+  "business_flow": [
+    {
+      "step": 1,
+      "stage": "建立受控基线",
+      "primary_objects": "ProjectPlanVersion、BomVersion、Build/Gate、BusinessCalendar",
+      "gate": "计划和 BOM 均已发布且版本明确",
+      "owner": "项目管理 / 研发",
+      "system_behavior": "只读保留历史，变更进入草稿"
+    },
+    {
+      "step": 2,
+      "stage": "生成计划单元",
+      "primary_objects": "PlanUnit = Build × BOM occurrence × supply route",
+      "gate": "需求数量、Need-by、使用位置和替代关系完整",
+      "owner": "系统 / 项目管理确认",
+      "system_behavior": "物料级聚合不覆盖 occurrence 明细"
+    },
+    {
+      "step": 3,
+      "stage": "实例化专业流程",
+      "primary_objects": "WorkflowInstance、Task、Candidate、Gate",
+      "gate": "按 EE/结构/PCBA/设备依赖选择模板",
+      "owner": "研发 / 采购",
+      "system_behavior": "支持并行、返工、不适用和例外"
+    },
+    {
+      "step": 4,
+      "stage": "收集事实与承诺",
+      "primary_objects": "LTVersion、QuoteVersion、InventorySnapshot、Allocation、PO、Validation、DFM、EquipmentCheckpoint",
+      "gate": "来源、版本、有效期、责任人和证据完整",
+      "owner": "采购 / 研发 / 外部质量或设备角色",
+      "system_behavior": "不把估算、承诺、实际混为同一种日期"
+    },
+    {
+      "step": 5,
+      "stage": "执行计算",
+      "primary_objects": "CalculationRun、DependencyEdge、SupplyCoverage、CapacityReservation",
+      "gate": "输入版本未变化且工作日历可用",
+      "owner": "系统",
+      "system_behavior": "输出预测、余量、缺失输入和影响链"
+    },
+    {
+      "step": 6,
+      "stage": "解释风险",
+      "primary_objects": "RiskEvaluation、ReadinessState、DataCompleteness",
+      "gate": "风险规则、当前值、目标值、Owner 和来源可追溯",
+      "owner": "系统 / 专业角色",
+      "system_behavior": "风险、就绪、执行和完整度四轴分离"
+    },
+    {
+      "step": 7,
+      "stage": "行动与审批闭环",
+      "primary_objects": "Action、Evidence、Approval、RiskAcceptance",
+      "gate": "专业事实已更新；系统重算后满足关闭条件",
+      "owner": "行动 Owner / 审批人",
+      "system_behavior": "行动完成不自动等于风险关闭"
+    },
+    {
+      "step": 8,
+      "stage": "确认并发布新基线",
+      "primary_objects": "PlanProposal、Confirmation、PublishedBaseline",
+      "gate": "差异、影响、原因、确认人和输入快照齐全",
+      "owner": "项目管理",
+      "system_behavior": "发布后旧版本可追溯，新事实继续形成预测"
+    }
+  ],
+  "source_of_truth": [
+    {
+      "domain": "项目计划与 Build 基线",
+      "recommended_authority": "RingFlow",
+      "ringflow_role": "主维护、版本发布、差异与确认",
+      "first_phase_mode": "直接写入"
+    },
+    {
+      "domain": "BOM 内容与料号主数据",
+      "recommended_authority": "PLM 或研发批准文件",
+      "ringflow_role": "受控快照、使用位置映射、风险上下文",
+      "first_phase_mode": "版本化导入"
+    },
+    {
+      "domain": "供应商、报价、订单与库存",
+      "recommended_authority": "ERP/SRM/采购批准文件",
+      "ringflow_role": "引用外部 ID、保留有效快照、参与预测",
+      "first_phase_mode": "版本化导入 + 人工确认"
+    },
+    {
+      "domain": "规格、验证、DFM 与质量结论",
+      "recommended_authority": "PLM/QMS/批准附件",
+      "ringflow_role": "门禁结论、任务、证据索引与影响链",
+      "first_phase_mode": "结论快照 + 附件引用"
+    },
+    {
+      "domain": "设备安装与参数验收",
+      "recommended_authority": "EAM/QMS 或设备验收文件",
+      "ringflow_role": "必要依赖里程碑和证据，不做完整资产管理",
+      "first_phase_mode": "依赖检查点"
+    },
+    {
+      "domain": "预测、风险、行动与审批",
+      "recommended_authority": "RingFlow",
+      "ringflow_role": "计算与协同的唯一权威",
+      "first_phase_mode": "直接写入"
+    }
+  ],
+  "quote_data_quality": [
+    {
+      "check_order": 1,
+      "check": "数据范围与粒度",
+      "evidence": "1 个工作表、4 条设备明细、8 列、1 条合计行",
+      "assessment": "可作演示样例，不足以成为设备或报价主数据",
+      "severity": "High"
+    },
+    {
+      "check_order": 2,
+      "check": "标识与关联",
+      "evidence": "只有序号，无设备 ID、报价 ID、供应商 ID、项目、Build、工艺或 BOM 关系",
+      "assessment": "无法稳定关联 Risk Room、版本和审计记录",
+      "severity": "High"
+    },
+    {
+      "check_order": 3,
+      "check": "供应商语义",
+      "evidence": "3 行供应商名称带联系人“周”；气密设备描述又包含实际代购来源“常平冠杰”",
+      "assessment": "法律主体、联系人、制造商、经销商和代购关系混在文本中",
+      "severity": "High"
+    },
+    {
+      "check_order": 4,
+      "check": "金额口径",
+      "evidence": "代购金额均等于含税金额 × 1.1；G2/G3 为公式，G4/G5 为硬编码，G6 为合计公式",
+      "assessment": "计算规则与审计可追溯性不一致",
+      "severity": "High"
+    },
+    {
+      "check_order": 5,
+      "check": "币税与精度",
+      "evidence": "未注明币种、税率、含税定义和舍入规则；底层值存在多位小数，界面显示 2 位",
+      "assessment": "预算比较、跨币种和审批阈值不可安全使用",
+      "severity": "High"
+    },
+    {
+      "check_order": 6,
+      "check": "报价生命周期",
+      "evidence": "缺报价日期、有效期、版本、状态、询价轮次和审批结论",
+      "assessment": "无法判断报价是否过期或是哪一轮中选依据",
+      "severity": "High"
+    },
+    {
+      "check_order": 7,
+      "check": "附件完整性",
+      "evidence": "技术规格书仅写“见附件”，没有文件 ID、版本、地址或哈希",
+      "assessment": "不能作为可验证证据",
+      "severity": "Medium"
+    },
+    {
+      "check_order": 8,
+      "check": "文本规范化",
+      "evidence": "第一条询价品名前有空格；询价品名、设备规范名和 Demo 名称不完全一致",
+      "assessment": "按名称匹配容易错连，应使用稳定 ID 与别名表",
+      "severity": "Medium"
+    }
+  ],
+  "ui_findings": [
+    {
+      "order": 1,
+      "location": "Demo:200,282",
+      "finding": "项目经理和研发在 BOM 计划检查器仍能看到 6 个精确价格值",
+      "severity": "Critical",
+      "fix": "统一字段级授权与服务端脱敏，设备页和 BOM 页使用同一策略"
+    },
+    {
+      "order": 2,
+      "location": "Demo:168-170,294",
+      "finding": "计划抽屉打开后焦点留在背景，Tab 继续进入背景；Escape 关闭后 aria-hidden 仍为 false",
+      "severity": "High",
+      "fix": "焦点移入、焦点陷阱、背景 inert、关闭后恢复焦点并同步 aria"
+    },
+    {
+      "order": 3,
+      "location": "Demo:118,294",
+      "finding": "页面、角色和筛选状态不进入 URL",
+      "severity": "Medium",
+      "fix": "用 URL/hash 保存 view、role、Build、filter、selected 对象"
+    },
+    {
+      "order": 4,
+      "location": "Demo:282-286",
+      "finding": "移动端主计划表宽 1110px，关键状态依赖横向滚动；9 个控件小于 44px",
+      "severity": "Medium",
+      "fix": "移动端用物料摘要卡、阶段进度条和底部详情抽屉；扩大触控目标"
+    },
+    {
+      "order": 5,
+      "location": "Demo:162,188,222-223",
+      "finding": "部分表格行承担展开/选择交互，但不是可聚焦按钮或链接",
+      "severity": "Medium",
+      "fix": "在首列放语义按钮并支持 Enter/Space，不把整行作为唯一点击目标"
+    },
+    {
+      "order": 6,
+      "location": "Demo:117,294",
+      "finding": "toast 使用 role=status 但未显式 aria-live，且持续时间与操作结果没有统一策略",
+      "severity": "Low",
+      "fix": "建立成功/警告/错误反馈规范，给异步结果明确 aria-live 与下一步"
+    }
+  ],
+  "chart_map": [
+    {
+      "section": "问题优先级",
+      "question": "当前问题集中在哪个修复层级",
+      "family": "Comparison & Ranking",
+      "chart_type": "bar",
+      "fields": "priority, issue_count",
+      "takeaway": "17 项问题中有 6 项 P0，必须先收敛模型和范围",
+      "palette": "single-root preferred",
+      "source": "issues"
+    }
+  ],
+  "assumptions": [
+    "当前评审目标是定义可开发的一期产品，而不是要求直接修改 HTML Demo。",
+    "标准设备报价.xlsx 是演示样例，不是完整报价主数据或正式采购台账。",
+    "项目经理、采购和研发是首期正式登录角色；质量、设备和供应商若要直接操作，需要另行纳入权限模型。",
+    "页面中出现的金额和供应商信息视为敏感业务数据，报告不展示逐行精确金额。"
+  ],
+  "open_questions": [
+    "首期设备能力到底是依赖检查点，还是完整设备管理模块？",
+    "BOM 的最终权威来源是 PLM、研发批准 Excel，还是 RingFlow 自建？",
+    "计划基线发布前，哪些角色必须确认，哪些变化可由项目经理单独发布？",
+    "质量和设备工程师是否是正式用户，还是只由采购/研发录入外部结论？",
+    "同一物料跨多个 BOM 使用位置时，管理层希望默认看 occurrence 明细还是聚合后展开？",
+    "价格权限是否需要按项目、物料类别、供应商、字段和附件同时控制？"
+  ]
+}
