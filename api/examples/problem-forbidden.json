@@ -1,0 +1,9 @@
+{
+  "type": "/problems/forbidden",
+  "title": "Operation is not permitted",
+  "status": 403,
+  "code": "IAM_ACTION_FORBIDDEN",
+  "messageKey": "iam.actionForbidden",
+  "recoveryAction": "REQUEST_ACCESS",
+  "correlationId": "30000000-0000-4000-8000-000000000002"
+}

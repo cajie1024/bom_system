@@ -20,3 +20,12 @@ target/
 coverage/
 playwright-report/
 test-results/
+*.tsbuildinfo
+.idea/
+.vscode/
+.pnpm-store/
+.local/
+.artifacts/
+frontend/storybook-static/
+frontend/src/shared/api/generated/.api-check/
+backend/.mvn/cache/

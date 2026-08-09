@@ -1,0 +1,12 @@
+spring:
+  config:
+    activate:
+      on-profile: integration
+  flyway:
+    locations: classpath:db/migration,classpath:db/local
+
+ringflow:
+  feishu:
+    mode: fake
+  evidence:
+    root: ${RINGFLOW_EVIDENCE_ROOT:/var/lib/ringflow/evidence}

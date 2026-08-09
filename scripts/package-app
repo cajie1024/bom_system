@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+artifact_dir="${repo_root}/.artifacts"
+jar_path="${repo_root}/backend/ringflow-app/target/ringflow-app-0.1.0-SNAPSHOT.jar"
+
+sha256_file() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | awk '{print $1}'
+  else
+    LC_ALL=C shasum -a 256 "$1" | awk '{print $1}'
+  fi
+}
+
+"${repo_root}/scripts/check-toolchain"
+"${repo_root}/scripts/verify-contract"
+"${repo_root}/scripts/pnpmw" --dir "${repo_root}/frontend" build
+
+(
+  cd "${repo_root}/backend"
+  ./mvnw -Ppackage-spa clean verify
+)
+
+if ! jar tf "${jar_path}" | grep -q '^BOOT-INF/classes/static/index.html$'; then
+  echo "Packaged JAR does not contain the frontend index." >&2
+  exit 1
+fi
+
+if jar tf "${jar_path}" | grep -q '\.map$'; then
+  echo "Packaged JAR must not contain source maps." >&2
+  exit 1
+fi
+
+mkdir -p "${artifact_dir}"
+git_sha=$(git -C "${repo_root}" rev-parse HEAD)
+openapi_sha=$(sha256_file "${repo_root}/api/openapi.yaml")
+jar_sha=$(sha256_file "${jar_path}")
+migrations=$(find "${repo_root}/backend/ringflow-app/src/main/resources/db/migration" -type f -name 'V*.sql' -exec basename {} \; | LC_ALL=C sort | paste -sd ',' -)
+
+{
+  echo '{'
+  echo '  "artifact": "ringflow-app",'
+  echo '  "version": "0.1.0-SNAPSHOT",'
+  echo "  \"gitSha\": \"${git_sha}\","
+  echo "  \"openapiSha256\": \"${openapi_sha}\","
+  echo "  \"jarSha256\": \"${jar_sha}\","
+  echo "  \"migrations\": \"${migrations}\""
+  echo '}'
+} > "${artifact_dir}/release-manifest.json"
+
+echo "Packaged ${jar_path} (${jar_sha})."
+"${repo_root}/scripts/smoke-package"

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+required_node_major=24
+required_pnpm=10.34.5
+required_java_major=25
+
+actual_node=$(node --version 2>/dev/null || true)
+script_root=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+actual_pnpm=$("${script_root}/pnpmw" --version 2>/dev/null || true)
+actual_java=$(java -version 2>&1 | sed -n '1s/.*version "\([0-9]*\).*/\1/p')
+
+if [[ "$actual_node" != v${required_node_major}.* ]]; then
+  echo "Node.js ${required_node_major}.x required; found ${actual_node:-missing}" >&2
+  exit 1
+fi
+
+if [[ "$actual_pnpm" != "$required_pnpm" ]]; then
+  echo "pnpm ${required_pnpm} required; found ${actual_pnpm:-missing}" >&2
+  exit 1
+fi
+
+if [[ "$actual_java" != "$required_java_major" ]]; then
+  echo "Java ${required_java_major} required; found ${actual_java:-missing}" >&2
+  exit 1
+fi
+
+echo "Toolchain OK: ${actual_node}, pnpm ${actual_pnpm}, Java ${actual_java}"

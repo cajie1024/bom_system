@@ -1,0 +1,17 @@
+spring:
+  config:
+    activate:
+      on-profile: production
+  datasource:
+    url: ${RINGFLOW_DB_URL}
+    username: ${RINGFLOW_DB_USERNAME}
+    password: ${RINGFLOW_DB_PASSWORD}
+  flyway:
+    url: ${RINGFLOW_DB_URL}
+    user: ${RINGFLOW_MIGRATION_USERNAME}
+    password: ${RINGFLOW_MIGRATION_PASSWORD}
+
+ringflow:
+  feishu:
+    mode: live
+

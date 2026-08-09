@@ -1,0 +1,67 @@
+name: verify
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repository:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Install frontend dependencies
+        run: ./scripts/pnpmw --dir frontend install --frozen-lockfile
+
+      - name: Select published contract baseline
+        id: contract-base
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            echo "ref=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
+          elif git rev-parse HEAD^ >/dev/null 2>&1; then
+            echo "ref=HEAD^" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify repository
+        env:
+          OPENAPI_BASE_REF: ${{ steps.contract-base.outputs.ref }}
+        run: ./scripts/verify
+
+      - name: Package and smoke single application
+        run: ./scripts/package-app
+
+      - name: Upload contract manifest
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: contract-manifest
+          path: |
+            .artifacts/contract-manifest.json
+            .artifacts/release-manifest.json
+            .artifacts/package-smoke.log
+          if-no-files-found: error

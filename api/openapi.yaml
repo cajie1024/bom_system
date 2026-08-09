@@ -1,0 +1,482 @@
+openapi: 3.1.2
+info:
+  title: RingFlow API
+  version: 0.2.0
+  description: Same-origin integration contract for session, project/build context and the BOM draft vertical slice.
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+servers:
+  - url: /
+security:
+  - sessionCookie: []
+tags:
+  - name: Session
+  - name: Project
+  - name: BOM
+paths:
+  /api/v1/session:
+    get:
+      operationId: getSession
+      tags: [Session]
+      responses:
+        '200':
+          description: Active RingFlow session
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SessionProjection'}
+              examples:
+                member: {externalValue: ./examples/session-member.json}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+  /api/v1/projects/{projectId}/builds:
+    get:
+      operationId: listBuilds
+      tags: [Project]
+      parameters:
+        - {$ref: '#/components/parameters/ProjectId'}
+      responses:
+        '200':
+          description: Active builds visible to the current member
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/BuildSummary'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /api/v1/projects/{projectId}/builds/{buildId}/workbench:
+    get:
+      operationId: getBomWorkspace
+      tags: [BOM]
+      parameters:
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/BuildId'}
+        - name: bomVersionId
+          in: query
+          required: false
+          schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Permission-trimmed BOM workspace
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/BomWorkspace'}
+              examples:
+                draft: {externalValue: ./examples/bom-workspace-draft.json}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/v1/projects/{projectId}/builds/{buildId}/bom-drafts:
+    post:
+      operationId: createBomDraft
+      tags: [BOM]
+      parameters:
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/BuildId'}
+        - {$ref: '#/components/parameters/CsrfToken'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CreateDraftRequest'}
+      responses:
+        '201':
+          description: Draft created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DraftResult'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/v1/projects/{projectId}/builds/{buildId}/bom-versions/{bomVersionId}/occurrences:
+    post:
+      operationId: addBomOccurrence
+      tags: [BOM]
+      parameters:
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/BuildId'}
+        - {$ref: '#/components/parameters/BomVersionId'}
+        - {$ref: '#/components/parameters/CsrfToken'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AddOccurrenceRequest'}
+      responses:
+        '201':
+          description: Occurrence added
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AddOccurrenceResult'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /api/v1/projects/{projectId}/builds/{buildId}/bom-versions/{bomVersionId}/occurrences/{occurrenceId}:
+    patch:
+      operationId: updateBomOccurrence
+      tags: [BOM]
+      parameters:
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/BuildId'}
+        - {$ref: '#/components/parameters/BomVersionId'}
+        - {$ref: '#/components/parameters/OccurrenceId'}
+        - {$ref: '#/components/parameters/CsrfToken'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UpdateOccurrenceRequest'}
+      responses:
+        '200':
+          description: Occurrence updated
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MutationResult'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+    delete:
+      operationId: removeBomOccurrence
+      tags: [BOM]
+      parameters:
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/BuildId'}
+        - {$ref: '#/components/parameters/BomVersionId'}
+        - {$ref: '#/components/parameters/OccurrenceId'}
+        - {$ref: '#/components/parameters/CsrfToken'}
+        - name: occurrenceVersion
+          in: query
+          required: true
+          schema: {$ref: '#/components/schemas/PositiveVersion'}
+        - name: baseVersion
+          in: query
+          required: true
+          schema: {$ref: '#/components/schemas/PositiveVersion'}
+      responses:
+        '200':
+          description: Occurrence marked removed
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MutationResult'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/v1/projects/{projectId}/builds/{buildId}/bom-versions/{bomVersionId}:validate:
+    post:
+      operationId: validateBomVersion
+      tags: [BOM]
+      parameters:
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/BuildId'}
+        - {$ref: '#/components/parameters/BomVersionId'}
+        - {$ref: '#/components/parameters/CsrfToken'}
+      responses:
+        '200':
+          description: Current validation result
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ValidationResult'}
+              examples:
+                valid: {externalValue: ./examples/bom-validation-valid.json}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/v1/projects/{projectId}/builds/{buildId}/bom-versions/{bomVersionId}:publish:
+    post:
+      operationId: publishBomVersion
+      tags: [BOM]
+      parameters:
+        - {$ref: '#/components/parameters/ProjectId'}
+        - {$ref: '#/components/parameters/BuildId'}
+        - {$ref: '#/components/parameters/BomVersionId'}
+        - {$ref: '#/components/parameters/CsrfToken'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/VersionRequest'}
+      responses:
+        '200':
+          description: Immutable published version
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PublishResult'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: RINGFLOW_SESSION
+  parameters:
+    ProjectId:
+      name: projectId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    BuildId:
+      name: buildId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    BomVersionId:
+      name: bomVersionId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    OccurrenceId:
+      name: occurrenceId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    CsrfToken:
+      name: X-XSRF-TOKEN
+      in: header
+      required: true
+      schema: {type: string, minLength: 16}
+  responses:
+    Unauthenticated:
+      description: Authentication required
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/ProblemDetails'}
+          examples:
+            default: {externalValue: ./examples/problem-unauthenticated.json}
+    Forbidden:
+      description: Authenticated actor is not allowed
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/ProblemDetails'}
+          examples:
+            default: {externalValue: ./examples/problem-forbidden.json}
+    NotFound:
+      description: Missing or deliberately concealed resource
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/ProblemDetails'}
+    Conflict:
+      description: Version or state conflict
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/ProblemDetails'}
+    ValidationFailed:
+      description: Request or domain validation failed
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/ProblemDetails'}
+  schemas:
+    PositiveVersion: {type: integer, format: int64, minimum: 1}
+    SessionProjection:
+      type: object
+      additionalProperties: false
+      required: [user, permissionVersion, memberships, platformCapabilities]
+      properties:
+        user: {$ref: '#/components/schemas/UserSummary'}
+        permissionVersion: {$ref: '#/components/schemas/PositiveVersion'}
+        memberships:
+          type: array
+          items: {$ref: '#/components/schemas/ProjectMembershipSummary'}
+        platformCapabilities:
+          type: array
+          uniqueItems: true
+          items: {$ref: '#/components/schemas/CapabilityAction'}
+    UserSummary:
+      type: object
+      additionalProperties: false
+      required: [id, displayName]
+      properties:
+        id: {type: string, format: uuid}
+        displayName: {type: string, minLength: 1, maxLength: 160}
+        avatarUrl: {type: [string, 'null'], format: uri}
+    ProjectMembershipSummary:
+      type: object
+      additionalProperties: false
+      required: [projectId, projectName, role, grade, capabilities]
+      properties:
+        projectId: {type: string, format: uuid}
+        projectName: {type: string, minLength: 1, maxLength: 160}
+        role: {$ref: '#/components/schemas/ProjectRole'}
+        grade: {$ref: '#/components/schemas/ResponsibilityGrade'}
+        capabilities:
+          type: array
+          uniqueItems: true
+          items: {$ref: '#/components/schemas/CapabilityAction'}
+    ProjectRole: {type: string, enum: [PM, RD, PROCUREMENT, ADMIN, UNKNOWN]}
+    ResponsibilityGrade: {type: string, enum: [STAFF, LEADER, UNKNOWN]}
+    CapabilityAction:
+      type: string
+      enum: [PROJECT_VIEW, BOM_VIEW, BOM_DRAFT_EDIT, BOM_DRAFT_PUBLISH, FACT_SUBMIT, FACT_REVIEW, EVIDENCE_UPLOAD, CAPACITY_VIEW, CAPACITY_EDIT, EQUIPMENT_VIEW, EQUIPMENT_EDIT, RISK_VIEW, RISK_REPORT, PLAN_PUBLISH, MEMBER_ADMIN, UNKNOWN]
+    BuildSummary:
+      type: object
+      additionalProperties: false
+      required: [id, code, name, targetDate]
+      properties:
+        id: {type: string, format: uuid}
+        code: {type: string}
+        name: {type: string}
+        targetDate: {type: string, format: date}
+    BomWorkspace:
+      type: object
+      additionalProperties: false
+      required: [project, build, bomVersion, occurrences, actions]
+      properties:
+        project: {$ref: '#/components/schemas/ProjectSummary'}
+        build: {$ref: '#/components/schemas/BuildSummary'}
+        bomVersion: {$ref: '#/components/schemas/BomVersionSummary'}
+        occurrences:
+          type: array
+          items: {$ref: '#/components/schemas/BomOccurrence'}
+        actions: {$ref: '#/components/schemas/BomActions'}
+    ProjectSummary:
+      type: object
+      additionalProperties: false
+      required: [id, name, timezone]
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        timezone: {type: string}
+    BomVersionSummary:
+      type: object
+      additionalProperties: false
+      required: [id, versionNumber, state, rowVersion]
+      properties:
+        id: {type: string, format: uuid}
+        versionNumber: {type: integer, minimum: 1}
+        state: {type: string, enum: [DRAFT, PUBLISHED, SUPERSEDED]}
+        rowVersion: {$ref: '#/components/schemas/PositiveVersion'}
+    BomOccurrence:
+      type: object
+      additionalProperties: false
+      required: [id, path, depth, partRef, displayName, quantity, unit, readiness, rowVersion, hasChildren]
+      properties:
+        id: {type: string, format: uuid}
+        parentId: {type: [string, 'null'], format: uuid}
+        path: {type: string}
+        depth: {type: integer, minimum: 0}
+        partRef: {type: string, minLength: 1, maxLength: 160}
+        displayName: {type: string, minLength: 1, maxLength: 240}
+        quantity: {type: number, exclusiveMinimum: 0}
+        unit: {type: string, minLength: 1, maxLength: 32}
+        readiness: {type: string, enum: [INCOMPLETE, READY, STALE, CONFLICTED]}
+        rowVersion: {$ref: '#/components/schemas/PositiveVersion'}
+        hasChildren: {type: boolean}
+    BomActions:
+      type: object
+      additionalProperties: false
+      required: [canEdit, canPublish]
+      properties:
+        canEdit: {type: boolean}
+        canPublish: {type: boolean}
+    CreateDraftRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        basedOnVersionId: {type: [string, 'null'], format: uuid}
+    DraftResult:
+      type: object
+      additionalProperties: false
+      required: [bomVersionId, versionNumber, rowVersion]
+      properties:
+        bomVersionId: {type: string, format: uuid}
+        versionNumber: {type: integer, minimum: 1}
+        rowVersion: {$ref: '#/components/schemas/VersionObject'}
+    AddOccurrenceRequest:
+      type: object
+      additionalProperties: false
+      required: [partRef, displayName, quantity, unit, baseVersion]
+      properties:
+        parentId: {type: [string, 'null'], format: uuid}
+        partRef: {type: string, minLength: 1, maxLength: 160}
+        displayName: {type: string, minLength: 1, maxLength: 240}
+        quantity: {type: number, exclusiveMinimum: 0}
+        unit: {type: string, minLength: 1, maxLength: 32}
+        baseVersion: {$ref: '#/components/schemas/PositiveVersion'}
+    AddOccurrenceResult:
+      type: object
+      additionalProperties: false
+      required: [occurrenceId, bomRowVersion, readiness]
+      properties:
+        occurrenceId: {type: string, format: uuid}
+        bomRowVersion: {$ref: '#/components/schemas/VersionObject'}
+        readiness: {type: string, enum: [INCOMPLETE, READY, STALE, CONFLICTED]}
+    UpdateOccurrenceRequest:
+      type: object
+      additionalProperties: false
+      required: [displayName, quantity, unit, occurrenceVersion, baseVersion]
+      properties:
+        displayName: {type: string, minLength: 1, maxLength: 240}
+        quantity: {type: number, exclusiveMinimum: 0}
+        unit: {type: string, minLength: 1, maxLength: 32}
+        occurrenceVersion: {$ref: '#/components/schemas/PositiveVersion'}
+        baseVersion: {$ref: '#/components/schemas/PositiveVersion'}
+    VersionRequest:
+      type: object
+      additionalProperties: false
+      required: [baseVersion]
+      properties:
+        baseVersion: {$ref: '#/components/schemas/PositiveVersion'}
+    VersionObject:
+      type: object
+      additionalProperties: false
+      required: [value]
+      properties:
+        value: {$ref: '#/components/schemas/PositiveVersion'}
+    MutationResult:
+      type: object
+      additionalProperties: false
+      required: [occurrenceId, occurrenceRowVersion, bomRowVersion]
+      properties:
+        occurrenceId: {type: string, format: uuid}
+        occurrenceRowVersion: {$ref: '#/components/schemas/VersionObject'}
+        bomRowVersion: {$ref: '#/components/schemas/VersionObject'}
+    ValidationResult:
+      type: object
+      additionalProperties: false
+      required: [valid, activeOccurrenceCount, issues]
+      properties:
+        valid: {type: boolean}
+        activeOccurrenceCount: {type: integer, minimum: 0}
+        issues: {type: array, items: {type: string}}
+    PublishResult:
+      type: object
+      additionalProperties: false
+      required: [bomVersionId, versionNumber, rowVersion, state]
+      properties:
+        bomVersionId: {type: string, format: uuid}
+        versionNumber: {type: integer, minimum: 1}
+        rowVersion: {$ref: '#/components/schemas/VersionObject'}
+        state: {type: string, const: PUBLISHED}
+    ProblemDetails:
+      type: object
+      additionalProperties: false
+      required: [type, title, status, code, messageKey, correlationId]
+      properties:
+        type: {type: string, format: uri-reference}
+        title: {type: string}
+        status: {type: integer, minimum: 400, maximum: 599}
+        detail: {type: string}
+        code: {type: string, pattern: '^[A-Z][A-Z0-9_]+$'}
+        messageKey: {type: string}
+        fieldErrors:
+          type: array
+          items: {$ref: '#/components/schemas/FieldError'}
+        recoveryAction: {$ref: '#/components/schemas/RecoveryAction'}
+        correlationId: {type: string, format: uuid}
+    FieldError:
+      type: object
+      additionalProperties: false
+      required: [path, code, messageKey]
+      properties:
+        path: {type: string}
+        code: {type: string}
+        messageKey: {type: string}
+    RecoveryAction:
+      type: string
+      enum: [SIGN_IN, REQUEST_ACCESS, RELOAD, REVIEW_DIFF, RETRY_LATER, REPLACE_FILE, CONTACT_ADMIN, NONE, UNKNOWN]

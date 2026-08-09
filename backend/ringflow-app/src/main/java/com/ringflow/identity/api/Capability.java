@@ -1,0 +1,20 @@
+package com.ringflow.identity.api;
+
+public enum Capability {
+    PROJECT_VIEW,
+    BOM_VIEW,
+    BOM_DRAFT_EDIT,
+    BOM_DRAFT_PUBLISH,
+    FACT_SUBMIT,
+    FACT_REVIEW,
+    EVIDENCE_UPLOAD,
+    CAPACITY_VIEW,
+    CAPACITY_EDIT,
+    EQUIPMENT_VIEW,
+    EQUIPMENT_EDIT,
+    RISK_VIEW,
+    RISK_REPORT,
+    PLAN_PUBLISH,
+    MEMBER_ADMIN,
+    UNKNOWN
+}

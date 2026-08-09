@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: ringflow-app
+  datasource:
+    url: ${RINGFLOW_DB_URL:jdbc:postgresql://localhost:5432/ringflow}
+    username: ${RINGFLOW_DB_USERNAME:ringflow_app}
+    password: ${RINGFLOW_DB_PASSWORD:change-me}
+    hikari:
+      maximum-pool-size: 8
+      minimum-idle: 1
+  flyway:
+    enabled: true
+    url: ${RINGFLOW_DB_URL:jdbc:postgresql://localhost:5432/ringflow}
+    user: ${RINGFLOW_MIGRATION_USERNAME:ringflow_migration}
+    password: ${RINGFLOW_MIGRATION_PASSWORD:change-me}
+    locations: classpath:db/migration
+  jackson:
+    time-zone: UTC
+
+server:
+  port: 8080
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+

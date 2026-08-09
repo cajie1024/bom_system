@@ -1,0 +1,17 @@
+spring:
+  config:
+    activate:
+      on-profile: local
+  datasource:
+    username: ${RINGFLOW_DB_USERNAME:ringflow_app}
+    password: ${RINGFLOW_DB_PASSWORD:ringflow_app_local}
+  flyway:
+    locations: classpath:db/migration,classpath:db/local
+    user: ${RINGFLOW_MIGRATION_USERNAME:ringflow_migration}
+    password: ${RINGFLOW_MIGRATION_PASSWORD:ringflow_migration_local}
+
+ringflow:
+  feishu:
+    mode: fake
+  evidence:
+    root: ${RINGFLOW_EVIDENCE_ROOT:./.local/evidence}

@@ -1,0 +1,127 @@
+:root {
+  color: #172033;
+  background: #f5f7fa;
+  font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+.app-shell {
+  min-height: 100vh;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e5e9f0;
+  padding-inline: 32px;
+}
+
+.app-header h3 {
+  margin: 0;
+}
+
+.brand-link {
+  color: inherit;
+}
+
+.app-content {
+  padding: 40px 32px 64px;
+}
+
+.app-content > * {
+  width: min(1280px, 100%);
+  margin-inline: auto;
+}
+
+.center-state {
+  width: min(720px, 100%);
+  margin: 80px auto;
+  text-align: center;
+}
+
+.page-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 20px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.rf-grid {
+  overflow: hidden;
+  border: 1px solid #d9dee8;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.rf-grid-header,
+.rf-grid-row {
+  display: flex;
+  min-width: max-content;
+}
+
+.rf-grid-header {
+  height: 40px;
+  align-items: center;
+  border-bottom: 1px solid #d9dee8;
+  background: #f5f7fa;
+  font-weight: 600;
+}
+
+.rf-grid-header > *,
+.rf-grid-row > * {
+  flex: 0 0 auto;
+  overflow: hidden;
+  padding-inline: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rf-grid-viewport {
+  overflow: auto;
+}
+
+.rf-grid-row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 40px;
+  align-items: center;
+  border-bottom: 1px solid #eef1f5;
+  cursor: default;
+}
+
+.rf-grid-row[aria-selected="true"] {
+  background: #eaf2ff;
+}
+
+@media (max-width: 480px) {
+  .app-header {
+    padding-inline: 16px;
+  }
+
+  .app-content {
+    place-items: start;
+    padding: 32px 16px;
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "result": "RESOLVED",
+  "targetType": "BOM_OCCURRENCE",
+  "targetId": "occ-0042",
+  "ancestors": [
+    {"id": "occ-root", "label": "整机"},
+    {"id": "occ-0010", "label": "控制模块"}
+  ],
+  "capabilities": ["BOM_VIEW"]
+}
+

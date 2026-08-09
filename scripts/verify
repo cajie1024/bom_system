@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+
+"${repo_root}/scripts/check-toolchain"
+
+"${repo_root}/scripts/verify-contract"
+
+(
+  cd "${repo_root}/frontend"
+  "${repo_root}/scripts/pnpmw" verify
+)
+
+(
+  cd "${repo_root}/backend"
+  ./mvnw clean verify
+)
+
+echo "RingFlow verification completed successfully."

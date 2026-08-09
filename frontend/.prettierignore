@@ -1,0 +1,5 @@
+dist
+storybook-static
+src/shared/api/generated
+pnpm-lock.yaml
+

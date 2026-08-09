@@ -1,0 +1,25 @@
+{
+  "contractVersion": "0.2.0",
+  "examples": [
+    {
+      "path": "examples/session-member.json",
+      "schema": "#/components/schemas/SessionProjection"
+    },
+    {
+      "path": "examples/problem-unauthenticated.json",
+      "schema": "#/components/schemas/ProblemDetails"
+    },
+    {
+      "path": "examples/problem-forbidden.json",
+      "schema": "#/components/schemas/ProblemDetails"
+    },
+    {
+      "path": "examples/bom-workspace-draft.json",
+      "schema": "#/components/schemas/BomWorkspace"
+    },
+    {
+      "path": "examples/bom-validation-valid.json",
+      "schema": "#/components/schemas/ValidationResult"
+    }
+  ]
+}

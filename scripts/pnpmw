@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+required_pnpm=10.34.5
+ringflow_npm_cache=${RINGFLOW_NPM_CACHE:-${TMPDIR:-/tmp}/ringflow-npm-cache}
+
+exec env npm_config_cache="${ringflow_npm_cache}" npx --yes "pnpm@${required_pnpm}" "$@"

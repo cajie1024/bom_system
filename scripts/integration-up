@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+export RINGFLOW_GIT_SHA
+RINGFLOW_GIT_SHA=$(git -C "${repo_root}" rev-parse HEAD)
+docker compose -f "${repo_root}/deploy/compose/integration/compose.yml" up -d --build --wait
+
+for _ in $(seq 1 80); do
+  if curl --silent --fail http://127.0.0.1:8080/actuator/health/readiness >/dev/null; then
+    echo "RingFlow packaged integration environment is available at http://localhost:8080."
+    exit 0
+  fi
+  sleep 1
+done
+
+docker compose -f "${repo_root}/deploy/compose/integration/compose.yml" logs ringflow-app >&2
+echo "RingFlow application did not become ready within 80 seconds." >&2
+exit 1

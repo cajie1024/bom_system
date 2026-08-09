@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+jar_path="${repo_root}/backend/ringflow-app/target/ringflow-app-0.1.0-SNAPSHOT.jar"
+artifact_dir="${repo_root}/.artifacts"
+smoke_port=${RINGFLOW_SMOKE_PORT:-18080}
+base_url="http://127.0.0.1:${smoke_port}"
+log_path="${artifact_dir}/package-smoke.log"
+
+mkdir -p "${artifact_dir}"
+
+java -jar "${jar_path}" --spring.profiles.active=static-smoke --server.port="${smoke_port}" >"${log_path}" 2>&1 &
+app_pid=$!
+cleanup() {
+  kill "${app_pid}" >/dev/null 2>&1 || true
+  wait "${app_pid}" >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+
+for _ in $(seq 1 40); do
+  if curl --silent --fail "${base_url}/actuator/health" >/dev/null; then
+    break
+  fi
+  if ! kill -0 "${app_pid}" >/dev/null 2>&1; then
+    cat "${log_path}" >&2
+    exit 1
+  fi
+  sleep 0.25
+done
+
+curl --silent --fail "${base_url}/" | grep -q '<title>RingFlow</title>'
+curl --silent --fail "${base_url}/projects/demo/builds/evt/bom" | grep -q '<title>RingFlow</title>'
+
+asset_path=$(sed -n 's/.*src="\([^"]*\/assets\/[^"]*\.js\)".*/\1/p' "${repo_root}/frontend/dist/index.html" | head -1)
+if [[ -z "${asset_path}" ]]; then
+  echo "Could not locate a hashed frontend asset." >&2
+  exit 1
+fi
+curl --silent --fail "${base_url}${asset_path}" >/dev/null
+
+api_body="${artifact_dir}/unknown-api-response.txt"
+api_status=$(curl --silent --output "${api_body}" --write-out '%{http_code}' "${base_url}/api/v1/does-not-exist")
+if [[ "${api_status}" == "200" ]] || grep -q '<title>RingFlow</title>' "${api_body}"; then
+  echo "Unknown API path was incorrectly handled by the SPA fallback." >&2
+  exit 1
+fi
+
+echo "Packaged SPA/API/asset smoke passed on ${base_url}."

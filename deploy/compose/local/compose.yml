@@ -1,0 +1,22 @@
+name: ringflow-local
+
+services:
+  postgres:
+    image: postgres:18-bookworm
+    environment:
+      POSTGRES_DB: ringflow
+      POSTGRES_USER: ringflow_migration
+      POSTGRES_PASSWORD: ringflow_migration_local
+    ports:
+      - "5432:5432"
+    volumes:
+      - ringflow-postgres:/var/lib/postgresql
+      - ../postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ringflow_migration -d ringflow"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  ringflow-postgres:

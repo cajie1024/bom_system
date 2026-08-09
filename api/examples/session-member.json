@@ -1,0 +1,18 @@
+{
+  "user": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "displayName": "研发成员"
+  },
+  "permissionVersion": 1,
+  "memberships": [
+    {
+      "projectId": "20000000-0000-4000-8000-000000000001",
+      "projectName": "RingFlow Fixture Project",
+      "role": "RD",
+      "grade": "STAFF",
+      "capabilities": ["PROJECT_VIEW", "BOM_VIEW", "BOM_DRAFT_EDIT", "FACT_SUBMIT", "EVIDENCE_UPLOAD"]
+    }
+  ],
+  "platformCapabilities": []
+}
+

@@ -1,0 +1,10 @@
+{
+  "type": "/problems/unauthenticated",
+  "title": "Authentication required",
+  "status": 401,
+  "code": "IAM_UNAUTHENTICATED",
+  "messageKey": "iam.authenticationRequired",
+  "recoveryAction": "SIGN_IN",
+  "correlationId": "30000000-0000-4000-8000-000000000001"
+}
+
